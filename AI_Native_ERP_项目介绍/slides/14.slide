@@ -1,0 +1,68 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#0B1521', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#4DA3FF', letterSpacing: 2, fontWeight: 'bold' }}>03 · 落地成果与全流程</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 8 }}>产线状态实时可见，异常秒级预警</Text>
+      <Box style={{ height: 1, width: '100%', background: '#324250', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, flex: 1, marginTop: 24 }}>
+      <Box style={{ flex: 1.3, background: '#131F2C', border: '1px solid #324250', borderRadius: 8, padding: 22, display: 'flex', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#63A7D4', marginBottom: 18 }}>数字孪生工厂 · 实时状态面板</Text>
+        <Box style={{ display: 'flex', flexDirection: 'row', gap: 14, marginBottom: 14 }}>
+          <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#A9CFE7' }}>设备在线</Text>
+            <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 6 }}>24 / 26</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#A9CFE7' }}>当前告警</Text>
+            <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#63A7D4', marginTop: 6 }}>2</Text>
+          </Box>
+        </Box>
+        <Box style={{ display: 'flex', flexDirection: 'row', gap: 14, marginBottom: 16 }}>
+          <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#A9CFE7' }}>产线 OEE</Text>
+            <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 6 }}>86.4%</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#A9CFE7' }}>今日产量</Text>
+            <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 6 }}>12,480</Text>
+          </Box>
+        </Box>
+        <Box style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 12, height: 12, borderRadius: 6, background: '#52C41A' }} />
+            <Text style={{ fontSize: 15, color: '#C9CCCE' }}>正常</Text>
+            <Box style={{ width: 12, height: 12, borderRadius: 6, background: '#FAAD14', marginLeft: 24 }} />
+            <Text style={{ fontSize: 15, color: '#C9CCCE' }}>预警</Text>
+            <Box style={{ width: 12, height: 12, borderRadius: 6, background: '#FF4D4F', marginLeft: 24 }} />
+            <Text style={{ fontSize: 15, color: '#C9CCCE' }}>告警</Text>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 20 }}>
+        <Box>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF' }}>设备状态色实时回传</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7', lineHeight: 1.5, marginTop: 6 }}>工位按告警等级着色，异常一眼识别。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF' }}>下钻与历史回放</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7', lineHeight: 1.5, marginTop: 6 }}>点击设备看明细，回放按设备高亮工位。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF' }}>基线读数兜底</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7', lineHeight: 1.5, marginTop: 6 }}>无设备事件时按设备类型生成稳定读数。</Text>
+        </Box>
+        <Box style={{ background: '#4DA3FF', borderRadius: 8, padding: 14 }}>
+          <Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>工厂从「事后上报」变成「实时可见」</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ marginTop: 16, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>14</Text>
+    </Box>
+  </Box>
+</Slide>

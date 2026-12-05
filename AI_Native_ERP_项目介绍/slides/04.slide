@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>01 · 业务价值与痛点</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>制造业数字化的四道断层</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, flex: 1, marginTop: 24 }}>
+      <Box style={{ flex: 1, background: '#E9EDF2', borderRadius: 8, padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#5A6B7A' }}>过去 · 系统割裂</Text>
+        <Box style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Text style={{ fontSize: 18, color: '#48586A', lineHeight: 1.5 }}>系统割裂：销售、生产、库存各说各话</Text>
+          <Text style={{ fontSize: 18, color: '#48586A', lineHeight: 1.5 }}>现场盲区：产线状态靠人工层层上报</Text>
+          <Text style={{ fontSize: 18, color: '#48586A', lineHeight: 1.5 }}>AI 空转：模型能问答，却不能执行业务</Text>
+          <Text style={{ fontSize: 18, color: '#48586A', lineHeight: 1.5 }}>响应迟缓：异常往往隔天才发现</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ width: 2, background: '#B8C6D4' }} />
+
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#2E6FB7' }}>现在 · 一体化闭环</Text>
+        <Box style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Text style={{ fontSize: 18, color: '#33465C', lineHeight: 1.5 }}>统一数据：一套状态机串联所有模块</Text>
+          <Text style={{ fontSize: 18, color: '#33465C', lineHeight: 1.5 }}>实时孪生：设备状态秒级回传与预警</Text>
+          <Text style={{ fontSize: 18, color: '#33465C', lineHeight: 1.5 }}>可执行 AI：助理直接调用业务工具</Text>
+          <Text style={{ fontSize: 18, color: '#33465C', lineHeight: 1.5 }}>主动响应：异常即时发现、即时闭环</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ background: '#2E6FB7', borderRadius: 8, paddingTop: 16, paddingBottom: 16, paddingLeft: 24, paddingRight: 24, marginTop: 20 }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>结论：断层的本质不是缺系统，而是系统之间缺一条可追溯的业务链。</Text>
+    </Box>
+
+    <Box style={{ marginTop: 16, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>

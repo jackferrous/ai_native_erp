@@ -1,0 +1,25 @@
+.picker-view {
+  padding: 16rpx 20rpx;
+  border: 2rpx solid #e5e8eb;
+  border-radius: 12rpx;
+  background: #fafbfc;
+  font-size: 28rpx;
+}
+
+.gen-btn {
+  width: 100%;
+  margin-top: 32rpx;
+}
+
+.qr-result {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.qr-image {
+  width: 400rpx;
+  height: 400rpx;
+  margin: 24rpx 0;
+  background: #ffffff;
+}

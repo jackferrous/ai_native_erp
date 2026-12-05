@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微缩智能工厂 · 3D 流水线 Demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23159c96'/><rect x='7' y='13' width='18' height='6' rx='2' fill='white'/></svg>">
+<link rel="stylesheet" href="./factory.css">
+</head>
+<body>
+<div id="stage">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <div class="hud top-left">
+    <div class="panel brand">
+      <span class="demo-tag">DEMO / 01</span>
+      <h1>微缩智能工厂</h1>
+      <p>MINIATURE SMART FACTORY · 3D LINE</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <a class="btn" href="./assets.html" style="text-decoration:none">物料库</a>
+        <button class="btn" id="closeWin">关闭窗口</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud top-right">
+    <div class="panel status-card">
+      <div class="status-row">
+        <div class="status"><span class="pulse" id="pulse"></span><span id="statusText">运行中</span></div>
+        <span class="clock" id="clock">00:00</span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="mOutput">0</b><span>已产出</span></div>
+        <div class="metric"><b id="mWip">0</b><span>在制</span></div>
+        <div class="metric"><b>99.2%</b><span>良率</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud right-link">
+    <div class="panel link-card">
+      <h2>流水线查看（可多选并行）</h2>
+      <div id="pipelinePicker" style="max-height:96px;overflow:auto;font-size:12px;margin-bottom:8px">
+        <label style="opacity:.7">加载中…</label>
+      </div>
+      <h2>工单联动 / ERP</h2>
+      <select id="woSelect" aria-label="生产工单"></select>
+      <div class="link-row">
+        <button class="btn primary" id="startBtn">投产</button>
+        <button class="btn" id="completeBtn" disabled>完工入库</button>
+      </div>
+      <div class="link-log" id="linkLog">等待投产…</div>
+    </div>
+  </div>
+
+  <div class="hud bottom-left">
+    <div class="panel legend">
+      <h2>产线工位 / STATIONS</h2>
+      <button class="legend-item" data-station="feed"><span class="num">1</span><span class="name">原料上料仓</span><span class="en">FEED</span></button>
+      <button class="legend-item" data-station="assembly"><span class="num">2</span><span class="name">机器人装配</span><span class="en">ASSEMBLY</span></button>
+      <button class="legend-item" data-station="qc"><span class="num">3</span><span class="name">视觉质检</span><span class="en">QC</span></button>
+      <button class="legend-item" data-station="pack"><span class="num">4</span><span class="name">自动包装</span><span class="en">PACK</span></button>
+      <button class="legend-item" data-station="output"><span class="num">5</span><span class="name">成品出库</span><span class="en">OUTPUT</span></button>
+    </div>
+  </div>
+
+  <div class="hud bottom-center">
+    <div class="panel controls">
+      <button class="btn primary" id="playBtn">暂停</button>
+      <div class="ctrl-sep"></div>
+      <div class="speed-box">
+        <label for="speed">速度</label>
+        <input id="speed" type="range" min="0.3" max="2.5" step="0.1" value="1">
+        <output id="speedVal">1.0x</output>
+      </div>
+      <div class="ctrl-sep"></div>
+      <div class="view-group">
+        <button class="btn active" data-view="iso">等距</button>
+        <button class="btn" data-view="top">俯视</button>
+        <button class="btn" data-view="front">正视</button>
+      </div>
+      <div class="ctrl-sep"></div>
+      <button class="btn" id="resetBtn">重置</button>
+    </div>
+  </div>
+
+  <div class="hud bottom-right">
+    <div class="hint"><kbd>拖拽</kbd> 旋转 · <kbd>滚轮</kbd> 缩放<br><kbd>点击设备</kbd> 查看工位说明</div>
+  </div>
+
+  <div class="panel" id="infoCard">
+    <button class="close" id="infoClose" aria-label="关闭">×</button>
+    <div class="kicker" id="infoKicker">STATION 01</div>
+    <h3 id="infoName">工位</h3>
+    <div class="sub-en" id="infoEn">STATION</div>
+    <p id="infoDesc"></p>
+    <div class="stats" id="infoStats"></div>
+  </div>
+</div>
+
+<div id="loading"><div class="box"><div class="ring"></div><p>正在搭建微缩工厂…</p></div></div>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/OrbitControls.js"></script>
+<script src="./vendor/CSS2DRenderer.js"></script>
+<script src="./factory.js" defer></script>
+</body>
+</html>

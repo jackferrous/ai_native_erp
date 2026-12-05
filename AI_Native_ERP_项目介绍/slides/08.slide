@@ -1,0 +1,38 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>02 · 技术架构与 AI 能力</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>AI 助理：一句话查回真实业务数据</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 20, flex: 1, marginTop: 18 }}>
+      <Box style={{ flex: 1.5, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 8, overflow: 'hidden' }}>
+        <Image src="assets/agent_chat.png" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 4 }} />
+      </Box>
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18 }}>
+        <Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>1　用户问一句话</Text>
+          <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5, marginTop: 6 }}>「查一下客户列表」，不需要写 SQL、不需要找报表。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>2　AI 自动执行工具</Text>
+          <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5, marginTop: 6 }}>界面显示「已执行 1 个步骤：查找数据库」，调用失败会自动重试。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>3　返回可核对的结果</Text>
+          <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5, marginTop: 6 }}>返回 10 条真实客户记录，并汇总出潜在客户与字段口径。</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ background: '#2E6FB7', borderRadius: 8, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24, marginTop: 16 }}>
+      <Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>人机协同：人只提需求，AI 完成取数、汇总与核对，答案来自真实数据库。</Text>
+    </Box>
+
+    <Box style={{ marginTop: 12, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>08</Text>
+    </Box>
+  </Box>
+</Slide>

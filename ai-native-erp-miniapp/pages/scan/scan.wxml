@@ -1,0 +1,31 @@
+<view class="page scan-page">
+  <view class="scan-hero">
+    <view class="scan-frame">
+      <view class="corner corner-tl"></view>
+      <view class="corner corner-tr"></view>
+      <view class="corner corner-bl"></view>
+      <view class="corner corner-br"></view>
+      <view class="scan-line"></view>
+      <text class="scan-icon">▣</text>
+    </view>
+    <text class="scan-title">对准二维码扫描</text>
+    <text class="scan-sub">采购 / 质检 / 生产 / 入库 一码贯通</text>
+  </view>
+
+  <button class="primary-button scan-btn" bindtap="handleScan">开始扫码</button>
+
+  <view class="card manual-card">
+    <text class="card-title">手动输入码</text>
+    <text class="muted">无摄像头或测试时，可直接粘贴二维码内容</text>
+    <input class="field-input manual-input" placeholder="EAI:PO:PO001 或 RM01|100|in" value="{{manualCode}}" bindinput="onManualCode" />
+    <button class="ghost-button resolve-btn" bindtap="handleManual">解析并作业</button>
+  </view>
+
+  <view class="card">
+    <text class="card-title">扫码流程</text>
+    <view class="flow-step" wx:for="{{steps}}" wx:key="idx">
+      <text class="step-num">{{index + 1}}</text>
+      <text class="step-text">{{item}}</text>
+    </view>
+  </view>
+</view>

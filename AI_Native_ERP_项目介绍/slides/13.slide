@@ -1,0 +1,38 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>03 · 落地成果与全流程</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>小时级排产，拖动即可改期</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 20, flex: 1, marginTop: 18 }}>
+      <Box style={{ flex: 1.6, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 8, overflow: 'hidden' }}>
+        <Image src="assets/schedule_drag.png" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 4 }} />
+      </Box>
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15243A' }}>按小时排产</Text>
+          <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.5, marginTop: 4 }}>产线设每日工时，产量换算到每小时，一天可排多单。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15243A' }}>拖动改期</Text>
+          <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.5, marginTop: 4 }}>拖动色块到新时段，按小时吸附，悬停可看工单与产能详情。</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15243A' }}>多排期分行</Text>
+          <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.5, marginTop: 4 }}>同一时刻多个排期自动上下分行，并校验产线与产品兼容。</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ background: '#2E6FB7', borderRadius: 8, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24, marginTop: 16 }}>
+      <Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>工厂智能化：排产从「天」精确到「小时」，计划调整从改表变成拖块。</Text>
+    </Box>
+
+    <Box style={{ marginTop: 12, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>13</Text>
+    </Box>
+  </Box>
+</Slide>

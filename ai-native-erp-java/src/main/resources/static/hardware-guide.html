@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>AI Native ERP · 硬件接入文档</title><style>body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7;color:#24292f;max-width:1080px;margin:0 auto;padding:32px 40px;background:#fff;}
+h1{border-bottom:2px solid #1677ff;padding-bottom:10px;color:#1677ff;}
+h2{border-bottom:1px solid #eaecef;padding-bottom:6px;margin-top:36px;color:#1f2937;}
+h3{color:#374151;margin-top:26px;}h4{color:#4b5563;}
+code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:13px;color:#b91c1c;}
+pre{background:#1e293b;color:#e2e8f0;padding:16px;border-radius:8px;overflow-x:auto;line-height:1.5;}
+pre code{background:none;color:inherit;padding:0;}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;}
+th,td{border:1px solid #d0d7de;padding:8px 12px;text-align:left;vertical-align:top;}
+th{background:#f6f8fa;font-weight:600;}tr:nth-child(even){background:#fafbfc;}
+blockquote{border-left:4px solid #1677ff;background:#eff6ff;margin:12px 0;padding:10px 16px;color:#1e40af;}
+li{margin:4px 0;}hr{border:none;border-top:1px solid #eaecef;margin:24px 0;}a{color:#1677ff;}</style></head><body>
+<h1>AI Native ERP 硬件接入文档（v4.1 高可用架构）</h1>
+<blockquote>适用范围：车间传感器、AGV 运输车、扫码枪、PLC、RFID 读写器等现场设备接入 ERP。 目标：给实施工程师一份<strong>能照着做</strong>的接入手册——从&quot;5 分钟跑通模拟&quot;到&quot;接真设备上线&quot;。 所有示例均基于已实现的 <code>/api/v1/hardware/*</code> 接口，可直接复制 curl 验证。</blockquote>
+<hr/>
+<h2>0. 先跑通（5 分钟）</h2>
+<h3>0.1 服务与登录</h3>
+<pre><code class="language-bash"># 后端默认 http://127.0.0.1:8766，先登录拿 token
+curl -s -X POST http://127.0.0.1:8766/api/v1/auth/login \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;Admin@123&quot;}&#x27;
+# → data.token，后续请求都放请求头 X-Auth-Token</code></pre>
+<h3>0.2 一条命令验证全链路</h3>
+<pre><code class="language-bash">TOKEN=&lt;上一步的 token&gt;
+
+# 看设备能力目录（平台支持哪些设备类型/协议/能力）
+curl -s http://127.0.0.1:8766/api/v1/hardware/catalog -H &quot;X-Auth-Token: $TOKEN&quot;
+
+# 扫码入库：扫码枪上报 &quot;RM01|200|in&quot; → 解析 → 触发库存入库 → 落硬件事件 → 进数据飞轮
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/scans \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;device_id&quot;:&quot;SCAN-01&quot;,&quot;code&quot;:&quot;RM01|200|in&quot;}&#x27;
+
+# 传感器采样一次
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/sensors/sample \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;device_id&quot;:&quot;SENS-01&quot;}&#x27;
+
+# AGV 下发&quot;前往 A01 点&quot;命令
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/AGV-01/commands \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;command&quot;:&quot;moveTo&quot;,&quot;params&quot;:{&quot;target&quot;:&quot;A01&quot;,&quot;x&quot;:10,&quot;y&quot;:20}}&#x27;</code></pre>
+<p>跑通上面 4 条，说明接入层工作正常。下面按设备类型讲怎么接真设备。</p>
+<hr/>
+<h2>1. 架构与扩展模型</h2>
+<h3>1.1 分层设计（为什么可扩展）</h3>
+<pre><code>现场设备 ──协议帧──&gt; ProtocolHandler ──结构化读数──&gt; DeviceAdapter ──业务事件──&gt; HardwareService ──&gt; 事件总线 / 库存 / 数据飞轮
+                     (通信层)                        (设备语义层)                  (编排调度层)</code></pre>
+<ul><li><strong>ProtocolHandler（通信层）</strong>：只管字节/报文收发（<code>mock</code> / <code>tcp</code> / <code>serial</code> / <code>mqtt</code> / <code>http-webhook</code> / <code>modbus-tcp</code>）。</li><li><strong>DeviceAdapter（设备语义层）</strong>：只管业务含义（扫码=出入库、传感器=采样告警、AGV=运输任务）。继承 <code>AbstractDeviceAdapter</code>，自带心跳/重连/健康度/命令能力。</li><li><strong>DeviceAdapterFactory（注册表）</strong>：按 <code>type</code> 数据驱动创建适配器，<strong>新增设备类型不改一行业务代码</strong>。</li><li><strong>HardwareService（编排层）</strong>：设备注册、心跳巡检、命令下发、事件幂等落账。</li></ul>
+<blockquote>关键收益：换协议只换 ProtocolHandler；加设备类型只注册一个 Creator。二者正交，互不影响。</blockquote>
+<h3>1.2 核心类索引</h3>
+<table><thead><tr><th>类</th><th>职责</th></tr></thead><tbody><tr><td><code>hardware/DeviceAdapter.java</code></td><td>设备能力接口：connect/read/heartbeat/command/health/validateConfig</td></tr><tr><td><code>hardware/AbstractDeviceAdapter.java</code></td><td>适配器基类：连接生命周期、心跳、重连、健康度、幂等键</td></tr><tr><td><code>hardware/ProtocolHandler.java</code></td><td>协议处理器接口：open/close/read/write/ping</td></tr><tr><td><code>hardware/protocol/MockProtocolHandler.java</code></td><td>模拟协议（Demo/测试）</td></tr><tr><td><code>hardware/protocol/TcpProtocolHandler.java</code></td><td>TCP Socket 协议（<strong>真实可用</strong>）</td></tr><tr><td><code>hardware/DeviceAdapterFactory.java</code></td><td>适配器工厂 + 能力目录</td></tr><tr><td><code>hardware/ProtocolRegistry.java</code></td><td>协议注册表</td></tr><tr><td><code>hardware/{Scanner,Sensor,Agv,Plc,Rfid}Adapter.java</code></td><td>5 类设备适配器实现</td></tr><tr><td><code>hardware/HardwareService.java</code></td><td>编排服务：注册/心跳/命令/事件幂等</td></tr></tbody></table>
+<h3>1.3 数据表</h3>
+<table><thead><tr><th>表</th><th>用途</th></tr></thead><tbody><tr><td><code>erp_devices</code></td><td>设备台账（type/protocol/location/config/status）</td></tr><tr><td><code>erp_device_types</code></td><td>设备类型能力注册表（自动生成）</td></tr><tr><td><code>erp_device_events</code></td><td>硬件事件流水（扫码/采样/告警/读取）</td></tr><tr><td><code>erp_device_commands</code></td><td>命令下发记录（pending/sent/acked/failed）</td></tr><tr><td><code>erp_device_heartbeats</code></td><td>心跳记录（status/latency/metrics）</td></tr></tbody></table>
+<hr/>
+<h2>2. 设备能力矩阵</h2>
+<table><thead><tr><th>类型 code</th><th>名称</th><th>类别</th><th>支持协议</th><th>能力</th><th>典型命令</th></tr></thead><tbody><tr><td><code>scanner</code></td><td>扫码设备</td><td>识别类</td><td>mock / tcp / serial</td><td>read</td><td>—（扫码触发出入库）</td></tr><tr><td><code>sensor</code></td><td>传感器</td><td>传感类</td><td>mock / mqtt / modbus-tcp</td><td>read / heartbeat</td><td>—</td></tr><tr><td><code>agv</code></td><td>AGV 运输车</td><td>运输类</td><td>mock / tcp / mqtt</td><td>read / heartbeat / <strong>command</strong></td><td>moveTo / pickUp / dropOff / charge / stop / status</td></tr><tr><td><code>plc</code></td><td>PLC 控制器</td><td>控制类</td><td>mock / modbus-tcp / opc-ua</td><td>read / heartbeat / <strong>command</strong></td><td>readRegister / writeRegister / startLine / stopLine / setSpeed</td></tr><tr><td><code>rfid</code></td><td>RFID 读写器</td><td>识别类</td><td>mock / tcp</td><td>read / <strong>command</strong></td><td>readTag / writeTag / inventory</td></tr></tbody></table>
+<blockquote>运行 <code>GET /hardware/catalog</code> 可获取平台当前实际注册的能力矩阵（以代码为准）。</blockquote>
+<hr/>
+<h2>3. 常见设备接入实操</h2>
+<h3>3.1 扫码设备（扫码枪）</h3>
+<p><strong>业务规则</strong>：条码格式 <code>产品ID|数量|方向[|批次号]</code>，方向 <code>in</code>=入库、<code>out</code>=出库。扫码后自动触发标准化库存事务。</p>
+<p><strong>（A）模拟接入（Demo）</strong>：种子数据已含 <code>SCAN-01</code>，直接发扫码内容即可，见 0.2。</p>
+<p><strong>（B）网口扫码枪（TCP，真实可用）</strong>：多数工业扫码枪可配成 TCP Client 主动连服务器，或 TCP Server 等待连接。</p>
+<p>1) 在扫码枪配置软件里设置目标 IP/端口，数据格式选&quot;条码原文 + 回车&quot;。 2) 注册设备（protocol=tcp，config 填 host/port）：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/register \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{
+    &quot;device_id&quot;:&quot;SCAN-TCP-01&quot;,&quot;type&quot;:&quot;scanner&quot;,&quot;name&quot;:&quot;网口扫码枪&quot;,&quot;protocol&quot;:&quot;tcp&quot;,
+    &quot;location&quot;:&quot;上海仓-入库口&quot;,
+    &quot;config&quot;:{&quot;host&quot;:&quot;192.168.1.50&quot;,&quot;port&quot;:9000,&quot;charset&quot;:&quot;UTF-8&quot;,&quot;timeout_ms&quot;:3000}
+  }&#x27;</code></pre>
+<p>3) 平台侧 <code>TcpProtocolHandler.read()</code> 会按行读取条码帧并解析 <code>key=value</code> 或原文；上层 <code>ScannerAdapter.doReadFromFrame()</code> 把原文当条码解析为出入库。 4) 若要主动模拟一帧上报用于联调，仍可用 <code>/hardware/scans</code> 传 code。</p>
+<p><strong>（C）串口扫码枪（RS-232）</strong>：见 4.4 串口接入模板，需引入 jSerialComm 依赖并注册 <code>serial</code> 协议处理器。</p>
+<p><strong>扫码幂等</strong>：同一 <code>device_id + code + 当天</code> 的重复扫码只处理一次，返回 <code>idempotent_hit=true</code>，避免重复入库。</p>
+<h3>3.2 传感器（温度/震动/湿度/压力/计数）</h3>
+<p><strong>指标与阈值</strong>（config.metric / config.threshold）：</p>
+<table><thead><tr><th>metric</th><th>单位</th><th>默认阈值</th><th>说明</th></tr></thead><tbody><tr><td>temperature</td><td>℃</td><td>70</td><td>超阈值产生 <code>hardware.sensor.alert</code></td></tr><tr><td>vibration</td><td>mm/s</td><td>3.5</td><td>设备震动监测</td></tr><tr><td>humidity</td><td>%RH</td><td>75</td><td>湿度监测</td></tr><tr><td>pressure</td><td>kPa</td><td>110</td><td>气压监测</td></tr><tr><td>counter</td><td>pcs</td><td>100</td><td>产量计数</td></tr></tbody></table>
+<p><strong>（A）模拟采样</strong>：种子含 <code>SENS-01/02/03</code>，单次采样见 0.2；批量采样：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/sensors/tick \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{}&#x27;</code></pre>
+<p><strong>（B）注册一个自定义阈值传感器</strong>：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/register \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{
+    &quot;device_id&quot;:&quot;SENS-TEMP-09&quot;,&quot;type&quot;:&quot;sensor&quot;,&quot;name&quot;:&quot;回流焊温度传感器&quot;,&quot;protocol&quot;:&quot;mock&quot;,
+    &quot;location&quot;:&quot;总装线A-S2&quot;,&quot;station&quot;:&quot;S2&quot;,
+    &quot;config&quot;:{&quot;metric&quot;:&quot;temperature&quot;,&quot;threshold&quot;:85}
+  }&#x27;</code></pre>
+<p><strong>（C）MQTT 传感器（真实接入）</strong>：传感器上报到 MQTT Broker，平台订阅 topic 后把 payload 交给适配器。接入步骤见 4.3。告警事件会进入数据飞轮并可用于 AI 助理查询。</p>
+<h3>3.3 AGV 运输车</h3>
+<p><strong>状态机</strong>：<code>idle 待命 → moving 运输中 → loading 装卸 → charging 充电 → fault 故障</code>。</p>
+<p><strong>注册</strong>：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/register \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;device_id&quot;:&quot;AGV-02&quot;,&quot;type&quot;:&quot;agv&quot;,&quot;name&quot;:&quot;配送车02&quot;,&quot;protocol&quot;:&quot;mock&quot;,
+       &quot;location&quot;:&quot;车间物流通道&quot;,&quot;config&quot;:{&quot;battery_min&quot;:20}}&#x27;</code></pre>
+<p><strong>下发命令</strong>（统一入口）：</p>
+<pre><code class="language-bash"># 前往目标点
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/AGV-02/commands \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;command&quot;:&quot;moveTo&quot;,&quot;params&quot;:{&quot;target&quot;:&quot;A01&quot;,&quot;x&quot;:10,&quot;y&quot;:20}}&#x27;
+
+# 取货 / 卸货 / 回充 / 急停（替换上面 -d 内容）
+# {&quot;command&quot;:&quot;pickUp&quot;,&quot;params&quot;:{&quot;station&quot;:&quot;A01&quot;}}
+# {&quot;command&quot;:&quot;dropOff&quot;,&quot;params&quot;:{&quot;station&quot;:&quot;B02&quot;}}
+# {&quot;command&quot;:&quot;charge&quot;,&quot;params&quot;:{}}
+# {&quot;command&quot;:&quot;stop&quot;,&quot;params&quot;:{}}
+
+# 读取 AGV 实时状态（位置/电量/任务）
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/AGV-02/read \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{}&#x27;</code></pre>
+<p><strong>命令生命周期</strong>：<code>pending → sent → acked / failed</code>，记录可在 <code>GET /hardware/devices/AGV-02/commands</code> 查询。协议转换（把 <code>moveTo</code> 转成厂商协议帧）在 <code>AgvAdapter.doCommand()</code> 的 <code>wire</code> 字段体现，接真车时改这里即可。</p>
+<h3>3.4 PLC（Modbus TCP）</h3>
+<p><strong>注册</strong>：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/register \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;device_id&quot;:&quot;PLC-02&quot;,&quot;type&quot;:&quot;plc&quot;,&quot;name&quot;:&quot;总装线B主控&quot;,&quot;protocol&quot;:&quot;modbus-tcp&quot;,
+       &quot;location&quot;:&quot;总装线B-电控柜&quot;,&quot;config&quot;:{&quot;host&quot;:&quot;192.168.1.60&quot;,&quot;port&quot;:502,&quot;unit_id&quot;:1}}&#x27;</code></pre>
+<p><strong>常用命令</strong>（替换 <code>/commands</code> 的 <code>-d</code> 内容）：</p>
+<pre><code class="language-bash">{&quot;command&quot;:&quot;readRegister&quot;,&quot;params&quot;:{&quot;address&quot;:&quot;temperature&quot;}}
+{&quot;command&quot;:&quot;writeRegister&quot;,&quot;params&quot;:{&quot;address&quot;:&quot;speed&quot;,&quot;value&quot;:120}}
+{&quot;command&quot;:&quot;startLine&quot;,&quot;params&quot;:{&quot;speed&quot;:120}}
+{&quot;command&quot;:&quot;stopLine&quot;,&quot;params&quot;:{}}
+{&quot;command&quot;:&quot;setSpeed&quot;,&quot;params&quot;:{&quot;speed&quot;:100}}</code></pre>
+<blockquote>当前 <code>PlcAdapter</code> 用内存寄存器模拟。接真 PLC 时：引入 modbus4j，在 <code>modbus-tcp</code> ProtocolHandler 里实现 FC03/FC06/FC16 读写，设备语义层无需改动。帧格式见 4.5。</blockquote>
+<h3>3.5 RFID 读写器</h3>
+<pre><code class="language-bash"># 注册
+-d &#x27;{&quot;device_id&quot;:&quot;RFID-02&quot;,&quot;type&quot;:&quot;rfid&quot;,&quot;name&quot;:&quot;原料库RFID&quot;,&quot;protocol&quot;:&quot;tcp&quot;,
+     &quot;location&quot;:&quot;原料库入口&quot;,&quot;config&quot;:{&quot;host&quot;:&quot;192.168.1.70&quot;,&quot;port&quot;:10001,&quot;antenna&quot;:1}}&#x27;
+
+# 写标签 / 读标签 / 盘点（/commands 的 -d 内容）
+{&quot;command&quot;:&quot;writeTag&quot;,&quot;params&quot;:{&quot;epc&quot;:&quot;E2801170000009&quot;,&quot;data&quot;:&quot;RM01&quot;}}
+{&quot;command&quot;:&quot;readTag&quot;,&quot;params&quot;:{&quot;epc&quot;:&quot;E2801170000009&quot;}}
+{&quot;command&quot;:&quot;inventory&quot;,&quot;params&quot;:{}}</code></pre>
+<hr/>
+<h2>4. 协议接入实操</h2>
+<h3>4.1 协议选择与配置参数</h3>
+<table><thead><tr><th>协议</th><th>适用场景</th><th>关键 config</th></tr></thead><tbody><tr><td><code>mock</code></td><td>Demo / 联调 / 测试</td><td>无需参数</td></tr><tr><td><code>tcp</code></td><td>网口扫码枪、网关、串口服务器</td><td>host, port, charset, timeout_ms</td></tr><tr><td><code>serial</code></td><td>RS-232/485 扫码枪/仪表</td><td>port, baudRate, dataBits, stopBits, parity</td></tr><tr><td><code>mqtt</code></td><td>IoT 传感器、AGV 上报</td><td>broker, topic, qos, clientId</td></tr><tr><td><code>http-webhook</code></td><td>设备/网关主动 HTTP 推送</td><td>endpoint, secret</td></tr><tr><td><code>modbus-tcp</code></td><td>工业 PLC</td><td>host, port, unitId, registerMap</td></tr></tbody></table>
+<h3>4.2 TCP（已实现，真实可用）</h3>
+<p><code>TcpProtocolHandler</code> 已实现：配置连接参数 → <code>open()</code> 建长连接 → <code>read()</code> 按行读帧 → <code>write()</code> 发命令。帧解析规则：</p>
+<ul><li><code>key=value&amp;k2=v2</code> → 拆成结构化字段；</li><li>其它 → 放入 <code>raw</code> 字段，由设备适配器进一步解析。</li></ul>
+<p>配置示例见 3.1(B)。超时/断连会自动 <code>close()</code>，由心跳探测触发重连。</p>
+<h3>4.3 MQTT（接入模板）</h3>
+<p>1) 引入依赖（<code>pom.xml</code>）：</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.eclipse.paho&lt;/groupId&gt;
+  &lt;artifactId&gt;org.eclipse.paho.client.mqttv3&lt;/artifactId&gt;
+  &lt;version&gt;1.2.5&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<p>2) 实现 <code>MqttProtocolHandler implements ProtocolHandler</code>：<code>open()</code> 连接 Broker 并订阅 <code>config.topic</code>，<code>read()</code> 从线程安全队列取消息，<code>write()</code> 向 <code>topic + &quot;/cmd&quot;</code> 发布命令。 3) 注册协议：<code>ProtocolRegistry.register(&quot;mqtt&quot;, MqttProtocolHandler::new);</code> 4) 设备协议设为 <code>mqtt</code> 注册即可，业务代码零改动。</p>
+<h3>4.4 串口（接入模板）</h3>
+<p>引入 <code>com.fazecast:jSerialComm:2.10.4</code>，实现 <code>SerialProtocolHandler</code>：<code>configure()</code> 设波特率/数据位/校验位，<code>open()</code> 打开串口，<code>read()</code> 按结束符读一帧，<code>write()</code> 写字节。注册 <code>serial</code> 协议后即可用于串口扫码枪。</p>
+<h3>4.5 Modbus TCP（接入模板）</h3>
+<p>引入 modbus4j 或自制帧。寄存器读取对应功能码：读保持寄存器 FC03（<code>unitId|0x03|起始地址|数量</code>）、写单寄存器 FC06（<code>unitId|0x06|地址|值</code>）。在 <code>ModbusTcpProtocolHandler</code> 里把命令映射为地址读写，注册 <code>modbus-tcp</code> 协议即可。</p>
+<h3>4.6 HTTP Webhook（设备主动推送）</h3>
+<p>设备/网关把数据 POST 到平台读取端点：</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/SENS-TEMP-09/read \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{}&#x27;</code></pre>
+<p>生产环境建议在网关侧加签名（HMAC-SHA256），平台校验 <code>X-Signature</code>。若需真正的被动接收端点，新增 <code>@PostMapping(&quot;/hardware/webhook/{deviceId}&quot;)</code>，校验签名后调用硬件服务解析方法。</p>
+<hr/>
+<h2>5. 高可用机制</h2>
+<h3>5.1 心跳与健康度</h3>
+<pre><code class="language-bash"># 单设备心跳
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/devices/AGV-01/heartbeat \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -d &#x27;{}&#x27;
+# 全量巡检
+curl -s -X POST http://127.0.0.1:8766/api/v1/hardware/heartbeat-all \
+  -H &quot;X-Auth-Token: $TOKEN&quot; -d &#x27;{}&#x27;</code></pre>
+<ul><li>健康度：<code>online</code>（心跳正常）/ <code>degraded</code>（&gt;60s 无心跳）/ <code>offline</code>（断连）。</li><li>心跳失败且判定 offline 时<strong>自动重连一次</strong>，重连次数记入设备状态。</li><li>建议用定时任务（cron）每 30s 调一次 <code>/hardware/heartbeat-all</code>，超时设备触发告警。</li></ul>
+<h3>5.2 事件幂等</h3>
+<ul><li>扫码：<code>device_id + code + 日期</code> 去重，重复扫码不重复入库。</li><li>库存事务：<code>idempotency_key</code> 唯一键，重复提交返回原结果。</li><li>硬件事件落 <code>erp_device_events</code>，可作为对账依据。</li></ul>
+<h3>5.3 命令可靠性</h3>
+<ul><li>命令先落 <code>erp_device_commands</code>（pending）再下发，回填 acked/failed。</li><li>失败命令保留 error 信息，可人工重试或由调度器重放。</li><li>高并发场景建议给命令加序号 + ACK 超时重试（设备端配合）。</li></ul>
+<h3>5.4 安全</h3>
+<ul><li>所有 API 需 <code>X-Auth-Token</code>（登录获取），操作权限由权限码控制（如 <code>hardware:device:command</code>）。</li><li>Webhook 场景建议 HMAC 签名；MQTT 建议 TLS + 用户名密码。</li><li>设备 config 中的密码/密钥生产环境应加密存储。</li></ul>
+<h3>5.5 运维观测</h3>
+<ul><li>设备状态：<code>GET /hardware/devices</code> 看 type/protocol/status/health。</li><li>心跳历史：<code>GET /hardware/devices/{id}/heartbeats</code>。</li><li>命令历史：<code>GET /hardware/devices/{id}/commands</code>。</li><li>事件流水：<code>GET /hardware/events</code>。</li></ul>
+<hr/>
+<h2>6. API 参考</h2>
+<table><thead><tr><th>方法</th><th>端点</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td><code>/hardware/catalog</code></td><td>设备类型/协议能力目录</td></tr><tr><td>GET</td><td><code>/hardware/types</code></td><td>已注册设备类型</td></tr><tr><td>GET</td><td><code>/hardware/devices</code></td><td>设备台账（分页/搜索）</td></tr><tr><td>GET</td><td><code>/hardware/devices/{id}</code></td><td>设备详情与状态</td></tr><tr><td>POST</td><td><code>/hardware/devices/register</code></td><td>注册/更新设备（含 config 校验）</td></tr><tr><td>POST</td><td><code>/hardware/devices/{id}/heartbeat</code></td><td>单设备心跳</td></tr><tr><td>POST</td><td><code>/hardware/heartbeat-all</code></td><td>全量心跳巡检</td></tr><tr><td>POST</td><td><code>/hardware/devices/{id}/commands</code></td><td>命令下发</td></tr><tr><td>GET</td><td><code>/hardware/devices/{id}/commands</code></td><td>命令记录</td></tr><tr><td>GET</td><td><code>/hardware/devices/{id}/heartbeats</code></td><td>心跳记录</td></tr><tr><td>POST</td><td><code>/hardware/devices/{id}/read</code></td><td>通用读取（AGV/PLC/RFID）</td></tr><tr><td>POST</td><td><code>/hardware/scans</code></td><td>扫码出入库</td></tr><tr><td>POST</td><td><code>/hardware/sensors/sample</code></td><td>传感器单次采样</td></tr><tr><td>POST</td><td><code>/hardware/sensors/tick</code></td><td>批量采样</td></tr><tr><td>GET</td><td><code>/hardware/events</code></td><td>硬件事件流水</td></tr></tbody></table>
+<blockquote>统一响应：<code>{code:&quot;0&quot; 成功, message, request_id, data}</code>；分页 data 含 <code>items/total/page/page_size</code>。</blockquote>
+<hr/>
+<h2>7. 扩展指南：新增一个设备类型</h2>
+<p>以接入&quot;电子标签看板 EinkTag&quot;为例：</p>
+<p>1) 实现适配器（继承 AbstractDeviceAdapter）：</p>
+<pre><code class="language-java">public class EinkTagAdapter extends AbstractDeviceAdapter {
+    public EinkTagAdapter(String id, String protocol, String loc, Map&lt;String,Object&gt; cfg) {
+        super(id, &quot;einktag&quot;, protocol, loc, cfg);
+    }
+    @Override protected Map&lt;String,Object&gt; doRead() {
+        return Maps.of(&quot;device_id&quot;, deviceId, &quot;content&quot;, &quot;HELLO&quot;, &quot;battery&quot;, 95);
+    }
+    @Override public boolean supportsCommand() { return true; }
+    @Override protected Map&lt;String,Object&gt; doCommand(String cmd, Map&lt;String,Object&gt; p) {
+        if (&quot;show&quot;.equals(cmd)) return Maps.of(&quot;ok&quot;, true, &quot;wire&quot;, &quot;SHOW:&quot; + p.get(&quot;text&quot;));
+        return Maps.of(&quot;ok&quot;, false, &quot;error&quot;, &quot;unknown&quot;);
+    }
+}</code></pre>
+<p>2) 在 <code>DeviceAdapterFactory</code> 构造器注册一次：</p>
+<pre><code class="language-java">register(&quot;einktag&quot;, caps(&quot;电子标签&quot;, &quot;显示类&quot;,
+        new String[]{&quot;mock&quot;,&quot;tcp&quot;}, new String[]{&quot;read&quot;,&quot;command&quot;}),
+        (id,p,loc,cfg) -&gt; new EinkTagAdapter(id,p,loc,cfg));</code></pre>
+<p>3) 用 type=<code>einktag</code> 注册设备，立即获得心跳/命令/事件/台账能力，业务代码零改动。</p>
+<blockquote>新增协议同理：实现 ProtocolHandler 并在 <code>ProtocolRegistry.register()</code> 注册。</blockquote>
+<hr/>
+<h2>8. 故障排查清单</h2>
+<table><thead><tr><th>现象</th><th>可能原因</th><th>处理</th></tr></thead><tbody><tr><td>注册设备报&quot;不支持的协议&quot;</td><td>协议未注册</td><td>检查 <code>ProtocolRegistry</code> 是否 register，或改用已支持协议</td></tr><tr><td>设备一直 offline</td><td>配置 host/port 错、网络不通</td><td>查 config，telnet 目标端口，看心跳日志</td></tr><tr><td>TCP 读不到数据</td><td>扫码枪未配 TCP 模式 / 无结束符</td><td>确认设备配成 TCP Client/Server，帧以回车结尾</td></tr><tr><td>扫码入库没生效</td><td>条码格式错 / 幂等命中</td><td>格式为 `产品ID</td><td>数量</td><td>方向<code>，检查 </code>idempotent_hit`</td></tr><tr><td>命令 failed</td><td>设备不支持 / 参数错</td><td>查 <code>GET /hardware/devices/{id}/commands</code> 的 error</td></tr><tr><td>传感器无告警</td><td>阈值过高</td><td>调整 config.threshold</td></tr><tr><td>心跳频繁重连</td><td>设备频繁掉线</td><td>查网络质量，检查 latency_ms 与 error_count</td></tr></tbody></table>
+<hr/>
+<h2>附录 A：条码与命令速查</h2>
+<ul><li>条码：<code>产品ID|数量|方向[|批次]</code>，如 <code>RM01|200|in</code>、<code>P001|50|out|B20261101</code>。</li><li>AGV 命令：<code>moveTo</code> <code>pickUp</code> <code>dropOff</code> <code>charge</code> <code>stop</code> <code>status</code>。</li><li>PLC 命令：<code>readRegister</code> <code>writeRegister</code> <code>startLine</code> <code>stopLine</code> <code>setSpeed</code>。</li><li>RFID 命令：<code>readTag</code> <code>writeTag</code> <code>inventory</code>。</li></ul>
+<h2>附录 B：从 Demo 到生产</h2>
+<ol><li>把 mock 协议替换为真实协议处理器（TCP 已可用，MQTT/串口/Modbus 按模板实现）。</li><li>设备密码/密钥加密存储，API 加权限码，Webhook 加签名。</li><li>配置定时心跳巡检 + 告警规则，接入监控看板。</li><li>高频命令加 ACK 超时重试与死信队列。</li><li>按压测结果调整连接池与队列容量。</li></ol>
+</body></html>

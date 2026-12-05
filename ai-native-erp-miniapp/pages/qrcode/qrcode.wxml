@@ -1,0 +1,28 @@
+<view class="page qr-page">
+  <view class="card">
+    <text class="card-title">生成业务二维码标签</text>
+    <text class="muted">业务码 EAI:类型:ID，二维码内含局域网打单链接；工单加工序码可报工</text>
+    <view class="field">
+      <text class="field-label">业务类型</text>
+      <picker mode="selector" range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="picker-view">{{typeLabels[typeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="field-label">业务ID</text>
+      <input class="field-input" value="{{bizId}}" bindinput="onBizId" placeholder="如 PO001 / WO001 / ILT001" />
+    </view>
+    <view class="field" wx:if="{{showExtra}}">
+      <text class="field-label">工序码（可选）</text>
+      <input class="field-input" value="{{extra}}" bindinput="onExtra" placeholder="如 OP10" />
+    </view>
+    <button class="primary-button gen-btn" loading="{{loading}}" bindtap="generate">生成二维码</button>
+  </view>
+
+  <view class="card qr-result" wx:if="{{qrImage}}">
+    <text class="card-title">{{qrText}}</text>
+    <image class="qr-image" src="{{qrImage}}" mode="aspectFit" />
+    <text class="muted">打开链接：{{qrUrl}}</text>
+    <text class="muted">长按图片保存，可打印为物料/工单/单据标签</text>
+  </view>
+</view>

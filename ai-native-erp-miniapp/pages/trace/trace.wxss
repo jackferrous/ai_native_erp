@@ -1,0 +1,55 @@
+.trace-input {
+  margin-top: 16rpx;
+}
+
+.trace-btn {
+  width: 100%;
+  margin-top: 20rpx;
+}
+
+.status-row {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16rpx;
+}
+
+.timeline {
+  margin-top: 8rpx;
+  padding-left: 8rpx;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  padding: 0 0 28rpx 40rpx;
+  border-left: 3rpx solid #dbe8fb;
+}
+
+.timeline-item:last-child {
+  border-left-color: transparent;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -12rpx;
+  top: 6rpx;
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  background: #1769e0;
+  border: 4rpx solid #eaf2ff;
+}
+
+.timeline-body {
+  flex: 1;
+  padding: 14rpx 20rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #e8eaed;
+}
+
+.event-action {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}

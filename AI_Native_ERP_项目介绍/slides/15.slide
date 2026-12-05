@@ -1,0 +1,94 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>03 · 落地成果与全流程 · AI 赋能实践</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>AI 视觉拆解车灯：从照片到成本与工艺</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 20, flex: 1, marginTop: 18 }}>
+      <Box style={{ width: 300, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <Box style={{ background: '#2E6FB7', borderRadius: 6, paddingTop: 8, paddingBottom: 8 }}>
+          <Text style={{ fontSize: 14, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' }}>AI 视觉输入</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 8, overflow: 'hidden' }}>
+          <Image src="assets/headlamp_front.jpg" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 4 }} />
+        </Box>
+        <Box style={{ height: 120, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 8, overflow: 'hidden' }}>
+          <Image src="assets/headlamp_internal.jpg" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 4 }} />
+        </Box>
+        <Text style={{ fontSize: 13, color: '#6B7F93', textAlign: 'center' }}>六视图 + 内部零件照片</Text>
+      </Box>
+
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Box style={{ background: '#EAF2FA', border: '1px solid #B8D4EC', borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Box style={{ background: '#2E6FB7', borderRadius: 6, paddingTop: 6, paddingBottom: 6, paddingLeft: 10, paddingRight: 10 }}>
+            <Text style={{ fontSize: 13, color: '#FFFFFF', fontWeight: 'bold' }}>AI</Text>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#2E6FB7', fontWeight: 'bold' }}>多视图识别</Text>
+          <Text style={{ fontSize: 12, color: '#8FA9C4' }}>→</Text>
+          <Text style={{ fontSize: 13, color: '#2E6FB7', fontWeight: 'bold' }}>尺寸提取</Text>
+          <Text style={{ fontSize: 12, color: '#8FA9C4' }}>→</Text>
+          <Text style={{ fontSize: 13, color: '#2E6FB7', fontWeight: 'bold' }}>部件分割</Text>
+          <Text style={{ fontSize: 12, color: '#8FA9C4' }}>→</Text>
+          <Text style={{ fontSize: 13, color: '#2E6FB7', fontWeight: 'bold' }}>成本估算</Text>
+          <Text style={{ fontSize: 12, color: '#8FA9C4' }}>→</Text>
+          <Text style={{ fontSize: 13, color: '#2E6FB7', fontWeight: 'bold' }}>工艺推理</Text>
+        </Box>
+
+        <Box style={{ display: 'flex', flexDirection: 'row', gap: 12 }}>
+          <Box style={{ flex: 1, background: '#2E6FB7', borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 13, color: '#DCE9F5' }}>AI 估算总成本</Text>
+            <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#FFFFFF', marginTop: 4 }}>¥384.50</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 13, color: '#5A6B7A' }}>建议售价</Text>
+            <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#15243A', marginTop: 4 }}>¥428.00</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 13, color: '#5A6B7A' }}>预估毛利率</Text>
+            <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#15243A', marginTop: 4 }}>10.1%</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#15243A' }}>AI 拆解：BOM 成本构成与工艺路线</Text>
+          <Box style={{ display: 'flex', flexDirection: 'row', borderBottom: '1px solid #DCE4EC', paddingBottom: 5 }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#5A6B7A', width: 130 }}>部件</Text>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#5A6B7A', flex: 1 }}>材料 / 规格</Text>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#5A6B7A', flex: 1 }}>主要工艺</Text>
+          </Box>
+          <Box style={{ display: 'flex', flexDirection: 'row', paddingTop: 2, paddingBottom: 2 }}>
+            <Text style={{ fontSize: 14, color: '#33465C', width: 130 }}>透明灯罩</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>PC 聚碳酸酯 + UV 喷涂</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>注塑→退火→UV喷涂</Text>
+          </Box>
+          <Box style={{ display: 'flex', flexDirection: 'row', paddingTop: 2, paddingBottom: 2 }}>
+            <Text style={{ fontSize: 14, color: '#33465C', width: 130 }}>灯体壳体</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>PP+TD20% 滑石粉增强</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>注塑→去毛刺→超声柱焊</Text>
+          </Box>
+          <Box style={{ display: 'flex', flexDirection: 'row', paddingTop: 2, paddingBottom: 2 }}>
+            <Text style={{ fontSize: 14, color: '#33465C', width: 130 }}>反光杯</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>PBT + 真空镀铝</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>注塑→镀铝→反射率≥90%</Text>
+          </Box>
+          <Box style={{ display: 'flex', flexDirection: 'row', paddingTop: 2, paddingBottom: 2 }}>
+            <Text style={{ fontSize: 14, color: '#33465C', width: 130 }}>LED 投影模组</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>近光 + 远光双模组</Text>
+            <Text style={{ fontSize: 14, color: '#33465C', flex: 1 }}>SMT→回流焊→光型校准</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ background: '#2E6FB7', borderRadius: 8, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24, marginTop: 16 }}>
+      <Text style={{ fontSize: 17, color: '#FFFFFF', fontWeight: 'bold' }}>AI 把非结构化的产品照片，变成结构化的 BOM、工艺路线与成本估算 —— 让报价从经验判断走向数据驱动。</Text>
+    </Box>
+
+    <Box style={{ marginTop: 12, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>15</Text>
+    </Box>
+  </Box>
+</Slide>

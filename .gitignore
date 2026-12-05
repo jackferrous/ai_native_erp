@@ -1,0 +1,73 @@
+# ==================== 敏感信息与本地凭证（严禁提交）====================
+# 本机真实数据库密码、飞书密钥、二维码地址（本地开发专用）
+**/application-local.properties
+!**/application-local.properties.example
+
+# 运行时生成的 ERP API Key 明文（Dify 集成使用，数据库只存哈希）
+**/data/dify-api-key.txt
+dify-api-key.txt
+
+# 环境变量文件
+.env
+.env.*
+!.env.example
+
+# 各类密钥证书
+*.pem
+*.key
+*.p12
+*.jks
+
+# ==================== WorkBuddy 工作数据（含工作日志与会话）====================
+.workbuddy/
+*.genie
+
+# ==================== 运行时数据、日志与快照 ====================
+data/
+**/data/*.json
+**/data/*.db
+**/data/*.db-*
+*.log
+*.log.*.gz
+*.gz
+
+# ==================== 编译与构建产物 ====================
+target/
+**/target/
+dist/
+**/dist/
+build/
+node_modules/
+**/node_modules/
+compile-check*/
+**/compile-check*/
+*-locked-*/
+**/*-locked-*/
+
+# ==================== 工具缓存 ====================
+.cache/
+**/.cache/
+.slidep/
+**/.slidep/
+
+# ==================== 临时与备份文件 ====================
+*.new
+*.bak
+*.bak-*
+*.bak-round*
+*.tmpwrite
+*.tmp
+*.orig
+*.rej
+*.swp
+*~
+slides_backup_*/
+**/slides_backup_*/
+
+# ==================== IDE 与系统文件 ====================
+.idea/
+**/.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,47 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#0B1521', padding: '60px', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: -120, right: -80, width: 640, height: 640, borderRadius: 320, background: 'radial-gradient(circle, rgba(77,163,255,0.14) 0%, rgba(11,21,33,0) 70%)' }} />
+
+  <Box style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#4DA3FF', letterSpacing: 2, fontWeight: 'bold' }}>03 · 落地成果与全流程</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 8 }}>从可用到可信：50 轮优化打磨全链路</Text>
+      <Box style={{ height: 1, width: '100%', background: '#324250', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 40, flex: 1, marginTop: 8, marginBottom: 8 }}>
+      <Box style={{ display: 'flex', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 160, fontWeight: 'bold', color: '#63A7D4', lineHeight: 0.95 }}>50</Text>
+        <Text style={{ fontSize: 20, color: '#A9CFE7', marginTop: 4 }}>轮业务优化与纠错</Text>
+      </Box>
+      <Box style={{ width: 1, height: 220, background: '#324250' }} />
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Box style={{ display: 'flex', flexDirection: 'row', gap: 20 }}>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF' }}>86</Text>
+            <Text style={{ fontSize: 15, color: '#A9CFE7', marginTop: 2 }}>张能力表</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF' }}>150+</Text>
+            <Text style={{ fontSize: 15, color: '#A9CFE7', marginTop: 2 }}>工具接口</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF' }}>9</Text>
+            <Text style={{ fontSize: 15, color: '#A9CFE7', marginTop: 2 }}>大业务模块</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF' }}>69</Text>
+            <Text style={{ fontSize: 15, color: '#A9CFE7', marginTop: 2 }}>张单据表可追溯</Text>
+          </Box>
+        </Box>
+        <Box style={{ background: '#4DA3FF', borderRadius: 8, padding: 18 }}>
+          <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>每一轮都围绕真实业务漏洞做纠错：状态回写、权限隔离、库存事务、扫码一致性，形成可验证的闭环。</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>16</Text>
+    </Box>
+  </Box>
+</Slide>

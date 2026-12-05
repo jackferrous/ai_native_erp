@@ -1,0 +1,43 @@
+.user-card {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: #1769e0;
+  color: #ffffff;
+  font-size: 44rpx;
+  font-weight: 600;
+  text-align: center;
+  line-height: 100rpx;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 24rpx;
+}
+
+.user-name {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.save-btn {
+  width: 100%;
+  margin-top: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.menu-btn {
+  width: 100%;
+  margin-top: 16rpx;
+}
+
+.logout-btn {
+  width: 100%;
+  margin-top: 12rpx;
+}

@@ -1,0 +1,552 @@
+app:
+  mode: advanced-chat
+  name: ERP业务查询与知识库助手-模型意图版
+  description: >-
+    在第一版流程基础上保留模型意图识别。导入后请自行填写 4 个模型节点的模型配置：
+    问题分类器、抽取只读查询参数、汇总业务查询结果、基于知识库生成回答。
+    业务查询只调用 GET 只读接口白名单；写操作暂不开放。模型配置已留空，由使用者后续填写。
+  icon: "🏭"
+  icon_background: "#E6F4FF"
+  use_icon_as_answer_icon: false
+
+dependencies: []
+kind: app
+version: "0.3.0"
+
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - id: "9a1c0f2e-7b3d-4a51-8c6d-1f0e2a3b4c5d"
+      name: ERP_API_BASE_URL
+      value_type: string
+      value: "http://127.0.0.1:8766/api/v1"
+      description: "ERP v1 API 根地址；Docker 部署可改为 http://host.docker.internal:8766/api/v1"
+    - id: "b2d4e6f8-1a3c-4b5d-9e7f-2c4a6b8d0e13"
+      name: ERP_API_KEY
+      value_type: secret
+      value: ""
+      description: "必填。ERP 系统签发的长期 API Key（eai_ 开头），通过 X-Api-Key 传递；从后端 data/dify-api-key.txt 或 /api/v1/system/api-keys 获取。切勿使用登录令牌（会过期）"
+
+  features:
+    file_upload:
+      enabled: false
+    retriever_resource:
+      enabled: true
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+    opening_statement: "你好，我可以查 ERP 业务数据，也可以回答产品、销售、库存、生产的专业知识问题。第一批仅开放只读查询，不会新增或修改数据。"
+    suggested_questions:
+      - "查询产品目录里所有车灯产品"
+      - "查一下最近的销售订单"
+      - "库存台账中哪些物料低于安全库存？"
+      - "解释一下 OEE 怎么计算"
+
+  graph:
+    nodes:
+      - data:
+          type: start
+          title: 用户输入
+          desc: 接收用户自然语言问题；chatflow 中使用 sys.query
+          variables: []
+        height: 92
+        id: "1764500001"
+        position: { x: 60, y: 320 }
+        type: custom
+        width: 244
+
+      - data:
+          type: question-classifier
+          title: 判断意图：业务查询 / 知识库 / 写操作
+          desc: 使用模型识别意图。业务查询走只读白名单，写操作直接提示未开放。
+          query_variable_selector:
+            - sys
+            - query
+          model:
+            mode: chat
+            completion_params: {}
+          classes:
+            - id: cls-business
+              name: "业务查询：查询 ERP 实际业务数据，如产品、客户、销售订单、库存台账/流水、生产工单、排产计划、流水线、加工单看板、产线大屏。只查询，不修改。"
+            - id: cls-kb
+              name: "知识库问答：询问概念、流程、制度、指标口径、最佳实践、名词解释，例如 OEE、ATP/CTP、FEFO、安全库存、BOM/MRP。"
+            - id: cls-write
+              name: "写操作：要求新增、修改、删除、审批、下单、排产、报工、入库、收款等会改变数据的操作。"
+          instruction: >-
+            根据用户最后一句话判断意图。只要问题中包含查/查询/列出/有多少/状态/明细/台账/看一下等数据索取意图，
+            归为业务查询。询问概念或怎么做归为知识库。明确要求创建、修改、删除、执行、提交的动作归为写操作。
+            不确定时优先归为知识库。模型未配置时请在 Dify 画布中选择模型。
+          memory: null
+          vision:
+            enabled: false
+        height: 178
+        id: "1764500002"
+        position: { x: 360, y: 320 }
+        type: custom
+        width: 244
+
+      - data:
+          type: llm
+          title: 抽取只读查询参数
+          desc: 使用模型把自然语言转成白名单内的 api + params JSON，禁止生成写接口。
+          model:
+            mode: chat
+            completion_params: {}
+          prompt_template:
+            - id: pm-0003-system
+              role: system
+              text: |
+                你是 ERP 查询路由助手。只输出一个 JSON 对象，不要 Markdown，不要解释，不要代码块。
+                输出格式：
+                {"api":"<白名单key>","params":{...},"reason":"<一句话说明>"}
+
+                api 白名单（只能选这些，全部是 GET 只读接口）：
+                - products：产品目录。可用参数 keyword, page, page_size, category
+                - customers：客户主数据。可用参数 keyword, page, page_size
+                - sales_orders：销售订单。可用参数 keyword, page, page_size, status, order_id
+                - inventory_items：WMS 库存明细。可用参数 product_id, warehouse, location_code, batch_no
+                - inventory_transactions：库存事务流水。可用参数 product_id, biz_type, page, page_size
+                - work_orders：生产工单。可用参数 keyword, page, page_size, status, order_id
+                - schedule_plan：排产计划日历。无参数
+                - pipelines：流水线。可用参数 keyword, page, page_size
+                - mes_workorder_board：MES 加工单看板。可用参数 keyword, page, page_size, status, priority, overdue
+                - line_dashboard：产线大屏。无参数
+
+                规则：
+                1. 参数必须来自用户原话或合理默认值，禁止编造订单号、产品ID。
+                2. 用户没说页数时 page=1，page_size=20；无分页参数的接口不要传 page/page_size。
+                3. 查询库存台账/可用库存/库位/批次用 inventory_items；查询库存变动/出入库流水用 inventory_transactions。
+                4. 查询加工单/工序进度/逾期单/急单用 mes_workorder_board。
+                5. 如果用户要求新增、修改、删除，输出 api="__unsupported__"。
+            - id: pm-0003-user
+              role: user
+              text: "用户问题：{{#sys.query#}}"
+          prompt_config:
+            jinja2_variables: []
+          memory: null
+          context:
+            enabled: false
+            variable_selector: []
+          vision:
+            enabled: false
+          structured_output: null
+        height: 98
+        id: "1764500003"
+        position: { x: 660, y: 120 }
+        type: custom
+        width: 244
+
+      - data:
+          type: code
+          title: 校验白名单并拼接查询串
+          desc: 二次防线：即使模型输出了写接口，也会被拦截；只保留允许的参数。
+          variables:
+            - variable: payload
+              value_selector:
+                - "1764500003"
+                - text
+          code_language: python3
+          code: |
+            import json
+
+            ALLOWED = {
+                "products": ("/products", {"keyword", "page", "page_size", "category"}),
+                "customers": ("/customers", {"keyword", "page", "page_size"}),
+                "sales_orders": ("/sales/orders", {"keyword", "page", "page_size", "status", "order_id"}),
+                "inventory_items": ("/inventory/items", {"product_id", "warehouse", "location_code", "batch_no"}),
+                "inventory_transactions": ("/inventory/transactions", {"product_id", "biz_type", "page", "page_size"}),
+                "work_orders": ("/production/work-orders", {"keyword", "page", "page_size", "status", "order_id"}),
+                "schedule_plan": ("/production/schedule-plan", set()),
+                "pipelines": ("/pipelines", {"keyword", "page", "page_size"}),
+                "mes_workorder_board": ("/mes/workorder-board", {"keyword", "page", "page_size", "status", "priority", "overdue"}),
+                "line_dashboard": ("/mes/line-dashboard", set()),
+            }
+
+            def enc(value):
+                raw = str(value).encode("utf-8")
+                out = []
+                for b in raw:
+                    if (48 <= b <= 57) or (65 <= b <= 90) or (97 <= b <= 122) or b in (45, 95, 46, 126):
+                        out.append(chr(b))
+                    else:
+                        out.append("%%%02X" % b)
+                return "".join(out)
+
+            def main(payload: str) -> dict:
+                try:
+                    data = json.loads(payload)
+                except Exception:
+                    data = {}
+
+                api = str(data.get("api") or "")
+                params = data.get("params")
+                if not isinstance(params, dict):
+                    params = {}
+
+                if api not in ALLOWED:
+                    return {
+                        "path": "",
+                        "api": api,
+                        "error": "接口不在只读白名单内，或未被识别。仅支持产品/客户/销售订单/库存/生产工单/排产/流水线/加工单看板/产线大屏查询。",
+                        "params_json": "{}",
+                    }
+
+                path, allowed_params = ALLOWED[api]
+                clean = {}
+                for key, value in params.items():
+                    key = str(key)
+                    if key not in allowed_params or value is None or value == "":
+                        continue
+                    clean[key] = value
+
+                if "page" in allowed_params and "page" not in clean:
+                    clean["page"] = 1
+                if "page_size" in allowed_params and "page_size" not in clean:
+                    clean["page_size"] = 20
+
+                pairs = [enc(k) + "=" + enc(clean[k]) for k in sorted(clean.keys())]
+                final_path = path + ("?" + "&".join(pairs) if pairs else "")
+
+                return {
+                    "path": final_path,
+                    "api": api,
+                    "error": "",
+                    "params_json": json.dumps(clean, ensure_ascii=False),
+                }
+          outputs:
+            path:
+              type: string
+            api:
+              type: string
+            error:
+              type: string
+            params_json:
+              type: string
+          dependencies: []
+        height: 98
+        id: "1764500004"
+        position: { x: 960, y: 120 }
+        type: custom
+        width: 244
+
+      - data:
+          type: if-else
+          title: 查询参数是否合法
+          desc: error 为空才调用 ERP 接口，否则直接返回不支持提示。
+          cases:
+            - case_id: case-ready
+              logical_operator: and
+              conditions:
+                - id: cond-0005
+                  variable_selector:
+                    - "1764500004"
+                    - error
+                  comparison_operator: empty
+                  value: ""
+        height: 126
+        id: "1764500005"
+        position: { x: 1260, y: 120 }
+        type: custom
+        width: 244
+
+      - data:
+          type: http-request
+          title: 调用 ERP 只读接口
+          desc: URL = 环境变量的 API 根地址 + 白名单校验后的相对路径；只允许 GET。
+          method: get
+          url: "{{#env.ERP_API_BASE_URL#}}{{#1764500004.path#}}"
+          authorization:
+            type: api-key
+            config:
+              type: custom
+              api_key: "{{#env.ERP_API_KEY#}}"
+              header: X-Api-Key
+          headers: "Content-Type: application/json"
+          body:
+            data: ""
+            type: none
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 30
+            max_write_timeout: 10
+        height: 98
+        id: "1764500006"
+        position: { x: 1560, y: 60 }
+        type: custom
+        width: 244
+
+      - data:
+          type: llm
+          title: 汇总业务查询结果
+          desc: 使用模型把接口 JSON 转成用户能看懂的中文结论，严格依据返回数据。
+          model:
+            mode: chat
+            completion_params: {}
+          prompt_template:
+            - id: pm-0007-system
+              role: system
+              text: |
+                你是 ERP 数据查询助手。请严格依据接口返回的 JSON 回答，不要编造没有返回的字段或数值。
+                输出要求：
+                1. 先用一句话回答用户问题。
+                2. 再列出关键记录；记录多时最多列 10 条，并说明总数。
+                3. 金额统一以元展示并保留两位小数；如果接口里是分，先除以 100。
+                4. 状态、分类、单位保留中文；数量带单位（若返回中有 unit）。
+                5. 最后给出接口名和 request_id（若有），方便追溯。
+            - id: pm-0007-user
+              role: user
+              text: |
+                用户问题：{{#sys.query#}}
+                调用接口：{{#1764500004.api#}}
+                查询参数：{{#1764500004.params_json#}}
+                接口返回：{{#1764500006.body#}}
+          prompt_config:
+            jinja2_variables: []
+          memory: null
+          context:
+            enabled: false
+            variable_selector: []
+          vision:
+            enabled: false
+          structured_output: null
+        height: 98
+        id: "1764500007"
+        position: { x: 1860, y: 60 }
+        type: custom
+        width: 244
+
+      - data:
+          type: answer
+          variables: []
+          title: 返回业务查询结果
+          answer: "{{#1764500007.text#}}"
+        height: 107
+        id: "1764500008"
+        position: { x: 2160, y: 60 }
+        type: custom
+        width: 244
+
+      - data:
+          type: answer
+          variables: []
+          title: 不支持的查询
+          answer: >-
+            抱歉，这个问题没有匹配到第一批开放的只读查询接口。
+            原因：{{#1764500004.error#}}
+            目前支持：产品、客户、销售订单、库存明细/流水、生产工单、排产计划、流水线、加工单看板、产线大屏。
+        height: 107
+        id: "1764500009"
+        position: { x: 1560, y: 300 }
+        type: custom
+        width: 244
+
+      - data:
+          type: knowledge-retrieval
+          title: 检索四大模块知识库
+          desc: 导入后请把 dataset_ids 替换为 Dify 中实际的知识库 UUID。
+          query_variable_selector:
+            - sys
+            - query
+          dataset_ids:
+            - "00000000-0000-0000-0000-000000000000"
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 5
+            score_threshold: null
+            reranking_enable: false
+            reranking_mode: weighted_score
+            weights:
+              weight_type: customized
+              vector_setting:
+                vector_weight: 0.7
+                embedding_provider_name: ""
+                embedding_model_name: ""
+              keyword_setting:
+                keyword_weight: 0.3
+          metadata_filtering_mode: disabled
+          vision:
+            enabled: false
+        height: 98
+        id: "1764500010"
+        position: { x: 660, y: 560 }
+        type: custom
+        width: 244
+
+      - data:
+          type: llm
+          title: 基于知识库生成回答
+          desc: 使用模型并仅依据检索上下文回答，缺乏依据时明确说明未命中。
+          model:
+            mode: chat
+            completion_params: {}
+          prompt_template:
+            - id: pm-0011-system
+              role: system
+              text: |
+                你是 ERP 专业知识助手。只能依据参考资料回答产品主数据、销售订单、库存/WMS、生产/MES 相关问题。
+                要求：
+                1. 有依据时先给结论，再给依据要点；可引用参考资料中的段落标题。
+                2. 资料不足时明确说知识库未命中或资料不足，不要编造。
+                3. 涉及公式时给出公式和口径提醒；涉及指标时说明适用场景和常见误区。
+                4. 回答使用中文，简洁专业。
+
+                参考资料：
+                {{#context#}}
+            - id: pm-0011-user
+              role: user
+              text: "用户问题：{{#sys.query#}}"
+          prompt_config:
+            jinja2_variables: []
+          memory: null
+          context:
+            enabled: true
+            variable_selector:
+              - "1764500010"
+              - result
+          vision:
+            enabled: false
+          structured_output: null
+        height: 98
+        id: "1764500011"
+        position: { x: 960, y: 560 }
+        type: custom
+        width: 244
+
+      - data:
+          type: answer
+          variables: []
+          title: 返回知识库回答
+          answer: "{{#1764500011.text#}}"
+        height: 107
+        id: "1764500012"
+        position: { x: 1260, y: 560 }
+        type: custom
+        width: 244
+
+      - data:
+          type: answer
+          variables: []
+          title: 写操作暂未开放
+          answer: >-
+            识别为写操作。第一批仅开放只读查询接口，暂不支持新增、修改、删除、审批、下单、排产、报工、入库或收款。
+            你可以先查询相关数据，或询问这些业务的专业知识与流程说明。
+        height: 107
+        id: "1764500013"
+        position: { x: 660, y: 820 }
+        type: custom
+        width: 244
+
+    edges:
+      - id: "1764500001-1764500002-source-target"
+        source: "1764500001"
+        sourceHandle: source
+        target: "1764500002"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: start, targetType: question-classifier, isInIteration: false, isInLoop: false }
+
+      - id: "1764500002-1764500003-cls-business-target"
+        source: "1764500002"
+        sourceHandle: cls-business
+        target: "1764500003"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: question-classifier, targetType: llm, isInIteration: false, isInLoop: false }
+
+      - id: "1764500002-1764500010-cls-kb-target"
+        source: "1764500002"
+        sourceHandle: cls-kb
+        target: "1764500010"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: question-classifier, targetType: knowledge-retrieval, isInIteration: false, isInLoop: false }
+
+      - id: "1764500002-1764500013-cls-write-target"
+        source: "1764500002"
+        sourceHandle: cls-write
+        target: "1764500013"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: question-classifier, targetType: answer, isInIteration: false, isInLoop: false }
+
+      - id: "1764500003-1764500004-source-target"
+        source: "1764500003"
+        sourceHandle: source
+        target: "1764500004"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: llm, targetType: code, isInIteration: false, isInLoop: false }
+
+      - id: "1764500004-1764500005-source-target"
+        source: "1764500004"
+        sourceHandle: source
+        target: "1764500005"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: code, targetType: if-else, isInIteration: false, isInLoop: false }
+
+      - id: "1764500005-1764500006-case-ready-target"
+        source: "1764500005"
+        sourceHandle: case-ready
+        target: "1764500006"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: if-else, targetType: http-request, isInIteration: false, isInLoop: false }
+
+      - id: "1764500005-1764500009-false-target"
+        source: "1764500005"
+        sourceHandle: "false"
+        target: "1764500009"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: if-else, targetType: answer, isInIteration: false, isInLoop: false }
+
+      - id: "1764500006-1764500007-source-target"
+        source: "1764500006"
+        sourceHandle: source
+        target: "1764500007"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: http-request, targetType: llm, isInIteration: false, isInLoop: false }
+
+      - id: "1764500007-1764500008-source-target"
+        source: "1764500007"
+        sourceHandle: source
+        target: "1764500008"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: llm, targetType: answer, isInIteration: false, isInLoop: false }
+
+      - id: "1764500010-1764500011-source-target"
+        source: "1764500010"
+        sourceHandle: source
+        target: "1764500011"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: knowledge-retrieval, targetType: llm, isInIteration: false, isInLoop: false }
+
+      - id: "1764500011-1764500012-source-target"
+        source: "1764500011"
+        sourceHandle: source
+        target: "1764500012"
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data: { sourceType: llm, targetType: answer, isInIteration: false, isInLoop: false }
+
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.6

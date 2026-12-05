@@ -1,0 +1,48 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#0B1521', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#4DA3FF', letterSpacing: 2, fontWeight: 'bold' }}>02 · 技术架构与 AI 能力</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', marginTop: 8 }}>AI Native 五层架构</Text>
+      <Box style={{ height: 1, width: '100%', background: '#324250', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 28, flex: 1, marginTop: 24 }}>
+      <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <Box style={{ flex: 1, background: 'linear-gradient(90deg, #2E6FB7 0%, #1B2735 100%)', borderRadius: 8, paddingLeft: 22, paddingRight: 22, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF' }}>交互层</Text>
+          <Text style={{ fontSize: 16, color: '#DCE9F5' }}>Web 控制台 · 小程序 · 飞书机器人 · 3D 工厂</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1B2735', border: '1px solid #2E6FB7', borderRadius: 8, paddingLeft: 22, paddingRight: 22, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#63A7D4' }}>AI 助理层</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7' }}>角色化助理 · 工具目录 · 权限门控 · SSE 流式</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, paddingLeft: 22, paddingRight: 22, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#E7E8E9' }}>业务能力层</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7' }}>销售 · 生产 MES · WMS · QMS · 采购 · 财务</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, paddingLeft: 22, paddingRight: 22, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#E7E8E9' }}>数据与事件层</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7' }}>MySQL 8 · 事件总线 · 数据飞轮 · 统一状态机</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#1B2735', borderRadius: 8, paddingLeft: 22, paddingRight: 22, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#E7E8E9' }}>设备与集成层</Text>
+          <Text style={{ fontSize: 16, color: '#A9CFE7' }}>协议适配 · 设备网关 · API Key · 外部渠道</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ width: 300, background: '#131F2C', border: '1px solid #324250', borderRadius: 8, padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#63A7D4' }}>技术栈</Text>
+        <Text style={{ fontSize: 16, color: '#C9CCCE', lineHeight: 1.7 }}>后端　Java 8 · Spring Boot 2.7</Text>
+        <Text style={{ fontSize: 16, color: '#C9CCCE', lineHeight: 1.7 }}>前端　React 18 · TypeScript · Ant Design</Text>
+        <Text style={{ fontSize: 16, color: '#C9CCCE', lineHeight: 1.7 }}>存储　MySQL 8 · 事件驱动</Text>
+        <Box style={{ height: 1, background: '#324250' }} />
+        <Text style={{ fontSize: 16, color: '#4DA3FF', fontWeight: 'bold', lineHeight: 1.5 }}>五层解耦，业务与 AI 各自可独立演进</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ marginTop: 16, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#5A7186' }}>07</Text>
+    </Box>
+  </Box>
+</Slide>

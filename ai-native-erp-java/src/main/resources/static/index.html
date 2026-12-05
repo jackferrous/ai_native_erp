@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 原生企业系统 · 控制台</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="factory.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="logo">AI</div>
+  <div>
+    <h1>AI 原生企业系统</h1>
+    <div class="sub">AI Native · Agent 意图编排 · 8 大领域模块 · 事件驱动 · 硬件接入 · 数据飞轮</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="primary" id="runBtn">▶ 一键跑完整联动剧本</button>
+  <button id="compBtn">验证 Saga 补偿</button>
+  <button id="resetBtn">重置</button>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+  <!-- 总览 -->
+  <section class="view active" id="view-overview">
+    <div class="panel">
+      <div class="panel-head">系统总览 <span class="tag">实时</span></div>
+      <div class="stats" id="overviewStats"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">模块联动拓扑 <span class="tag">事件驱动</span></div>
+        <div class="topo" id="topo"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">最近领域事件 <span class="tag">Event Store</span></div>
+        <div class="list" id="recentEvents"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">验收检查 <span class="tag" id="checkBadge">未运行</span></div>
+      <div class="checks" id="checks">点击「一键跑完整联动剧本」开始验收。</div>
+    </div>
+  </section>
+
+  <!-- AI 助理 -->
+  <section class="view" id="view-copilot">
+    <div class="panel" style="height:calc(100vh - 160px)">
+      <div class="panel-head">AI 协调 Agent <span class="tag">意图识别 · 计划编排 · 确认门控</span></div>
+      <div id="messages"></div>
+      <div class="quick" id="quick"></div>
+      <div class="composer">
+        <input id="input" placeholder="试试：查看库存 / 下单 / 回款 / 退货" autocomplete="off">
+        <button class="primary" id="sendBtn">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 事件流 -->
+  <section class="view" id="view-events">
+    <div class="panel">
+      <div class="panel-head">事件存储 <span class="tag">Transactional Outbox</span></div>
+      <div class="list tall" id="allEvents"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">Saga 事务</div>
+        <div class="list" id="sagaList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">死信队列 <span class="tag">重试 3 次</span></div>
+        <div class="list" id="deadLetter"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 硬件接入 -->
+  <section class="view" id="view-hardware">
+    <div class="panel">
+      <div class="panel-head">硬件设备 <span class="tag">扫码机 · 传感器</span></div>
+      <div class="mod-desc">扫码机用于出入库（扫码即触发库存流水），传感器用于监测流水线工况。所有硬件读数进入领域事件总线，参与数据飞轮统计。协议层抽象，mock 与真实串口/TCP/MQTT 可切换。</div>
+      <div class="stats" id="hwStats"></div>
+      <div class="row" style="padding:0 16px 12px">
+        <button class="primary" id="hwTick">传感器采样一次</button>
+        <select id="hwScanDevice"></select>
+        <input id="hwScanCode" placeholder="P001|50|in" style="max-width:180px">
+        <button id="hwScanBtn">模拟扫码</button>
+      </div>
+      <div class="list" id="hwDevices"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">硬件事件日志 <span class="tag">Device Events</span></div>
+      <div class="list tall" id="hwEvents"></div>
+    </div>
+  </section>
+
+  <!-- 流水线管理 -->
+  <section class="view" id="view-pipeline">
+    <div class="panel">
+      <div class="panel-head">流水线管理 <span class="tag">自定义 · 3D 组件组装</span></div>
+      <div class="mod-desc">自定义流水线工位与工序，从 3D 物料库选取组件组装产线布局（保存为 JSON），与生产工单、传感器状态联动。</div>
+      <div class="row" style="padding:0 16px 12px">
+        <input id="plName" placeholder="流水线名称" style="max-width:220px">
+        <button class="primary" id="plCreate">新建流水线</button>
+        <button id="plOpen3d">3D 组件组装 →</button>
+      </div>
+      <div class="list tall" id="plList"></div>
+    </div>
+  </section>
+
+  <!-- 数据飞轮 -->
+  <section class="view" id="view-analytics">
+    <div class="panel">
+      <div class="panel-head">数据飞轮 <span class="tag">生产 · 销售 · 物流 多维统计</span></div>
+      <div class="mod-desc">业务动作产生数据，数据沉淀为洞察，洞察驱动下一轮决策——飞轮闭环。扁平化卡片与 3D 风格保持一致。</div>
+      <div class="stats" id="fwStats"></div>
+      <div class="grid2">
+        <div class="panel"><div class="panel-head">飞轮四阶段</div><div class="fw-stages" id="fwStages"></div></div>
+        <div class="panel"><div class="panel-head">类型分布</div><div id="fwKinds"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">飞轮明细 <span class="tag">最近记录</span></div>
+      <div class="list tall" id="fwRecords"></div>
+    </div>
+  </section>
+
+  <!-- 3D 工厂已独立为 factory.html，由生产菜单入口在新窗口打开 -->
+
+  <!-- 8 大业务模块视图（销售/生产/库存/采购/财务/人事/客服 + AI 助理由 app.js 动态生成） -->
+  <div id="domainViews"></div>
+</main>
+
+</body>
+</html>

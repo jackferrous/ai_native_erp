@@ -1,0 +1,41 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>02 · 技术架构与 AI 能力</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>飞书 · Dify · 小程序 · 二维码，四端接入</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 16, flex: 1, marginTop: 24 }}>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <FAIcon name='comment' style={{ fill: '#2E6FB7', width: 32, height: 32 }} />
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15243A' }}>飞书机器人</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5 }}>双向对话，收到消息先回执、再回复 AI 结果；按 chatId + 发送人隔离身份与会话。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <FAIcon name='project-diagram' style={{ fill: '#2E6FB7', width: 32, height: 32 }} />
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15243A' }}>Dify 工作流</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5 }}>意图识别分流业务查询与知识库；用长期 API Key 调用 ERP 只读接口，稳定不过期。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <FAIcon name='mobile-alt' style={{ fill: '#2E6FB7', width: 32, height: 32 }} />
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15243A' }}>微信小程序</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5 }}>对接现有 ERP 后端，扫码完成采购、质量、生产全流程状态更新与留痕。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <FAIcon name='qrcode' style={{ fill: '#2E6FB7', width: 32, height: 32 }} />
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15243A' }}>单据二维码</Text>
+        <Text style={{ fontSize: 16, color: '#5A6B7A', lineHeight: 1.5 }}>质检、入库、物流、领用四类单据一码直达详情，扫码动作受状态白名单保护。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ background: '#2E6FB7', borderRadius: 8, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24, marginTop: 18 }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>结论：一个后端，多端触达，身份与权限全程一致。</Text>
+    </Box>
+
+    <Box style={{ marginTop: 12, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>09</Text>
+    </Box>
+  </Box>
+</Slide>

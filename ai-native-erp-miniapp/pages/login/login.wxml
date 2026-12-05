@@ -1,0 +1,27 @@
+<view class="page login-page">
+  <view class="brand">
+    <view class="brand-badge">E</view>
+    <text class="brand-name">ERP 扫码作业</text>
+    <text class="brand-sub">采购 · 质量 · 生产 全流程管理</text>
+  </view>
+
+  <view class="card form-card">
+    <view class="field">
+      <text class="field-label">账号</text>
+      <input class="field-input" placeholder="请输入账号" value="{{username}}" bindinput="onUsername" />
+    </view>
+    <view class="field">
+      <text class="field-label">密码</text>
+      <input class="field-input" password placeholder="请输入密码" value="{{password}}" bindinput="onPassword" />
+    </view>
+    <view class="field">
+      <text class="field-label">服务地址</text>
+      <input class="field-input" placeholder="http://IP:8766/api/v1" value="{{baseUrl}}" bindinput="onBaseUrl" />
+      <text class="muted">局域网后端地址，修改后自动保存</text>
+    </view>
+    <button class="primary-button login-btn" loading="{{loading}}" disabled="{{loading}}" bindtap="handleLogin">登录</button>
+    <text wx:if="{{error}}" class="error-text">{{error}}</text>
+  </view>
+
+  <text class="hint">演示账号：admin / Admin@123</text>
+</view>

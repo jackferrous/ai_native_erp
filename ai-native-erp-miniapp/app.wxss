@@ -1,0 +1,124 @@
+page {
+  min-height: 100%;
+  background: #f5f7fa;
+  color: #1f2329;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+button {
+  border-radius: 12rpx;
+}
+
+/* 通用容器 */
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 28rpx 24rpx 48rpx;
+}
+
+.card {
+  box-sizing: border-box;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid #e8eaed;
+  border-radius: 20rpx;
+  background: #ffffff;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.muted {
+  color: #646a73;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 主按钮 */
+.primary-button {
+  background: #1769e0;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 12rpx 0;
+}
+
+.primary-button::after { border: none; }
+
+.ghost-button {
+  background: #eaf2ff;
+  color: #1769e0;
+  font-size: 28rpx;
+}
+
+.ghost-button::after { border: none; }
+
+.danger-button {
+  background: #fff0ef;
+  color: #d54941;
+  font-size: 28rpx;
+}
+
+.danger-button::after { border: none; }
+
+/* 标签 */
+.tag {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  background: #eaf2ff;
+  color: #1769e0;
+}
+
+.tag-ok { background: #e8f7ee; color: #1a9b4a; }
+.tag-warn { background: #fff3e0; color: #d97706; }
+.tag-err { background: #fff0ef; color: #d54941; }
+
+/* 表单 */
+.field {
+  margin-top: 20rpx;
+}
+
+.field-label {
+  display: block;
+  font-size: 26rpx;
+  color: #4e5969;
+  margin-bottom: 10rpx;
+}
+
+.field-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 76rpx;
+  padding: 16rpx 20rpx;
+  border: 2rpx solid #e5e8eb;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  background: #fafbfc;
+}
+
+/* 状态 */
+.state-card {
+  display: flex;
+  min-height: 260rpx;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.state-title {
+  margin-top: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}

@@ -1,0 +1,10 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#0B1521', padding: '60px', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: -100, right: -100, width: 560, height: 560, borderRadius: 280, background: 'radial-gradient(circle, rgba(77,163,255,0.12) 0%, rgba(11,21,33,0) 70%)' }} />
+
+  <Box style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 200, fontWeight: 'bold', color: '#16283C', lineHeight: 1 }}>02</Text>
+    <Box style={{ height: 2, width: 120, background: '#4DA3FF', marginTop: 8, marginBottom: 24 }} />
+    <Text style={{ fontSize: 68, fontWeight: 'bold', color: '#FFFFFF' }}>技术架构与 AI 能力</Text>
+    <Text style={{ fontSize: 20, color: '#A9CFE7', marginTop: 18 }}>AI Native 架构、角色化助理与开放集成</Text>
+  </Box>
+</Slide>

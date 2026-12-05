@@ -1,0 +1,125 @@
+<view class="page task-page">
+  <!-- 扫码识别结果 -->
+  <view class="card code-card">
+    <view class="row">
+      <text class="card-title">识别结果</text>
+      <text class="tag">{{typeName}}</text>
+    </view>
+    <text class="raw-code">{{raw}}</text>
+    <view class="summary" wx:if="{{summary.found}}">
+      <text class="muted">业务ID：{{summary.id}}</text>
+      <text class="muted" wx:if="{{summary.status}}">状态：{{summary.status}}</text>
+      <text class="muted" wx:if="{{summary.product_id}}">物料：{{summary.product_id}}</text>
+      <text class="muted" wx:if="{{summary.qty}}">数量：{{summary.qty}}</text>
+      <text class="muted" wx:if="{{summary.supplier}}">供应商：{{summary.supplier}}</text>
+    </view>
+    <text class="muted" wx:else>未找到对应业务单据，请确认码内容</text>
+  </view>
+
+  <!-- 采购收货 -->
+  <view class="card" wx:if="{{nextAction === 'purchase_receive'}}">
+    <text class="card-title">采购收货</text>
+    <text class="muted">先经 IQC 放行门控，再收货入库</text>
+    <view class="field">
+      <text class="field-label">收货数量</text>
+      <input class="field-input" type="number" value="{{qty}}" bindinput="onQty" />
+    </view>
+    <view class="field">
+      <text class="field-label">物料ID</text>
+      <input class="field-input" value="{{productId}}" bindinput="onProductId" placeholder="二维码未含物料时填写" />
+    </view>
+    <label class="check-row">
+      <checkbox checked="{{force}}" bindtap="toggleForce" /> 强制放行（跳过IQC，谨慎）
+    </label>
+    <button class="primary-button action-btn" loading="{{submitting}}" bindtap="doPurchaseReceive">确认收货入库</button>
+  </view>
+
+  <!-- 质量判定 -->
+  <view class="card" wx:if="{{nextAction === 'quality_judge'}}">
+    <text class="card-title">质量检验判定</text>
+    <text class="muted">判定合格后才放行进入下一环节</text>
+    <view class="field">
+      <text class="field-label">判定结果</text>
+      <view class="result-group">
+        <button class="{{result === 'pass' ? 'result-btn active-pass' : 'result-btn'}}" data-result="pass" bindtap="setResultPass">合格</button>
+        <button class="{{result === 'fail' ? 'result-btn active-fail' : 'result-btn'}}" data-result="fail" bindtap="setResultFail">不合格</button>
+      </view>
+    </view>
+    <view class="field">
+      <text class="field-label">合格数量</text>
+      <input class="field-input" type="number" value="{{passedQty}}" bindinput="onPassedQty" />
+    </view>
+    <view class="field">
+      <text class="field-label">备注</text>
+      <input class="field-input" value="{{remark}}" bindinput="onRemark" placeholder="可选" />
+    </view>
+    <button class="primary-button action-btn" loading="{{submitting}}" bindtap="doQualityJudge">提交判定</button>
+  </view>
+
+  <!-- 生产报工 -->
+  <view class="card" wx:if="{{nextAction === 'production_report'}}">
+    <text class="card-title">生产报工</text>
+    <text class="muted">先经 IPQC/FAI 门控，再写入报工记录</text>
+    <view class="field">
+      <text class="field-label">报工数量</text>
+      <input class="field-input" type="number" value="{{qty}}" bindinput="onQty" />
+    </view>
+    <view class="field">
+      <text class="field-label">工序</text>
+      <input class="field-input" value="{{operationId}}" placeholder="如 OP10" disabled />
+    </view>
+    <label class="check-row">
+      <checkbox checked="{{force}}" bindtap="toggleForce" /> 强制放行（跳过IPQC，谨慎）
+    </label>
+    <button class="primary-button action-btn" loading="{{submitting}}" bindtap="doProductionReport">确认报工</button>
+  </view>
+
+  <!-- 工单码的其它操作 -->
+  <view class="card" wx:if="{{nextAction === 'production_report'}}">
+    <text class="card-title">工单其它操作</text>
+    <view class="op-grid">
+      <button class="ghost-button op-btn" bindtap="doProductionRelease">齐套下达</button>
+      <button class="ghost-button op-btn" bindtap="doFinishedInbound">OQC成品入库</button>
+    </view>
+  </view>
+
+  <!-- 四类单据状态更新（质检单/入库单/物流单/物料领用单） -->
+  <view class="card" wx:if="{{nextAction === 'document_status_update'}}">
+    <text class="card-title">单据状态更新</text>
+    <text class="muted">当前单据：{{typeName}} · {{summary.id}}</text>
+    <view class="field">
+      <text class="field-label">目标状态</text>
+      <input class="field-input" value="{{docStatus}}" bindinput="onDocStatus" placeholder="如 pass / shipped / done" />
+    </view>
+    <view class="result-group">
+      <button class="result-btn" data-value="pass" bindtap="setDocStatus">合格pass</button>
+      <button class="result-btn" data-value="shipped" bindtap="setDocStatus">已出库</button>
+      <button class="result-btn" data-value="done" bindtap="setDocStatus">完成</button>
+    </view>
+    <view class="field">
+      <text class="field-label">本次数量（默认取剩余可处理量，物流单可留空）</text>
+      <input class="field-input" type="number" value="{{docQty}}" bindinput="onDocQty" />
+    </view>
+    <label class="check-row" wx:if="{{typeName.indexOf('入库单') >= 0}}">
+      <checkbox checked="{{postStock}}" bindtap="togglePostStock" /> 补记库存事务
+    </label>
+    <view class="field">
+      <text class="field-label">备注</text>
+      <input class="field-input" value="{{remark}}" bindinput="onRemark" placeholder="可选" />
+    </view>
+    <button class="primary-button action-btn" loading="{{submitting}}" bindtap="doDocumentStatusUpdate">确认状态更新</button>
+  </view>
+
+  <!-- 无业务动作 -->
+  <view class="card" wx:if="{{nextAction === 'none'}}">
+    <text class="card-title">仅识别，无作业</text>
+    <text class="muted">该码为物料/库位标签，请在对应业务流程中扫描。</text>
+    <button class="ghost-button action-btn" bindtap="goTrace">查看全流程追溯</button>
+  </view>
+
+  <!-- 结果 -->
+  <view class="card result-card" wx:if="{{resultMsg}}">
+    <text class="card-title">作业结果</text>
+    <text class="{{resultOk ? 'result-ok' : 'result-fail'}}">{{resultMsg}}</text>
+  </view>
+</view>

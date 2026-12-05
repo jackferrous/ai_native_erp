@@ -1,0 +1,87 @@
+.code-card {
+  border-left: 8rpx solid #1769e0;
+}
+
+.raw-code {
+  display: block;
+  margin: 16rpx 0;
+  padding: 16rpx;
+  background: #f5f7fa;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  color: #4e5969;
+  word-break: break-all;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12rpx;
+}
+
+.result-group {
+  display: flex;
+}
+
+.result-btn {
+  flex: 1;
+  margin-right: 16rpx;
+  background: #f2f3f5;
+  color: #4e5969;
+  font-size: 28rpx;
+}
+
+.result-btn::after { border: none; }
+
+.active-pass {
+  background: #e8f7ee;
+  color: #1a9b4a;
+  font-weight: 600;
+}
+
+.active-fail {
+  background: #fff0ef;
+  color: #d54941;
+  font-weight: 600;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  font-size: 26rpx;
+  color: #646a73;
+}
+
+.action-btn {
+  width: 100%;
+  margin-top: 28rpx;
+}
+
+.op-grid {
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.op-btn {
+  flex: 1;
+  margin: 0 8rpx;
+}
+
+.result-card {
+  border-left: 8rpx solid #1a9b4a;
+}
+
+.result-ok {
+  display: block;
+  margin-top: 12rpx;
+  color: #1a9b4a;
+  font-size: 26rpx;
+}
+
+.result-fail {
+  display: block;
+  margin-top: 12rpx;
+  color: #d54941;
+  font-size: 26rpx;
+}

@@ -1,0 +1,54 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#F5F7FA', padding: '60px', position: 'relative' }}>
+  <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 14, color: '#2E6FB7', letterSpacing: 2, fontWeight: 'bold' }}>01 · 业务价值与痛点</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15243A', marginTop: 8 }}>一个系统，串起从订单到交付的全链路</Text>
+      <Box style={{ height: 1, width: '100%', background: '#DCE4EC', marginTop: 16 }} />
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 10, marginTop: 24, alignItems: 'stretch' }}>
+      <Box style={{ flex: 1, background: '#2E6FB7', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>01 销售订单</Text>
+        <Text style={{ fontSize: 15, color: '#DCE9F5', lineHeight: 1.4 }}>客户、报价、交期估算</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#8FA9C4', alignSelf: 'center' }}>→</Text>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>02 排产计划</Text>
+        <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.4 }}>小时级产能与产线兼容</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#8FA9C4', alignSelf: 'center' }}>→</Text>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>03 生产执行</Text>
+        <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.4 }}>工单、报工、扫码流转</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#8FA9C4', alignSelf: 'center' }}>→</Text>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>04 质量入库</Text>
+        <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.4 }}>强制检验、批次追溯</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#8FA9C4', alignSelf: 'center' }}>→</Text>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15243A' }}>05 财务回款</Text>
+        <Text style={{ fontSize: 15, color: '#5A6B7A', lineHeight: 1.4 }}>应收、成本、自动回写</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ display: 'flex', flexDirection: 'row', gap: 20, flex: 1, marginTop: 24 }}>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #DCE4EC', borderRadius: 8, padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <Image src="assets/dashboard.png" style={{ width: '100%', borderRadius: 4 }} />
+      </Box>
+      <Box style={{ width: 360, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#15243A' }}>系统脉搏，实时可见</Text>
+        <Text style={{ fontSize: 18, color: '#33465C', lineHeight: 1.55 }}>从客户到回款，每一步动作都写回同一条业务链；任一环异常，上下游状态同步更新，全程可追溯。</Text>
+        <Box style={{ background: '#EAF2FA', borderRadius: 8, padding: 14 }}>
+          <Text style={{ fontSize: 16, color: '#2E6FB7', fontWeight: 'bold' }}>业务 · AI · 工厂，共用一套数据与状态机</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ marginTop: 16, display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>AI NATIVE ERP</Text>
+      <Text style={{ fontSize: 14, color: '#8A99A9' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

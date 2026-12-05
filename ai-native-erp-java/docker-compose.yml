@@ -1,0 +1,36 @@
+# 一键启动 MySQL 8（可选；不使用 Docker 时可直接用已有 MySQL 实例）
+#
+#   docker compose up -d
+#   然后在 application.properties 打开 spring.datasource.* 注释，
+#   把端口改成 3307（与下方映射一致），启动应用即自动建表。
+#
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ai-native-erp-mysql
+    restart: unless-stopped
+    ports:
+      # 左侧宿主机端口可按需调整（本机 3306 已有服务时保持 3307）
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ai_native_erp
+      MYSQL_USER: erp
+      MYSQL_PASSWORD: erp123
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql-data:

@@ -1,0 +1,27 @@
+<view class="page mine-page">
+  <view class="card user-card">
+    <view class="avatar">{{avatarLetter}}</view>
+    <view class="user-info">
+      <text class="user-name">{{realName}}</text>
+      <text class="muted">{{roleName}} · {{dept}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="card-title">服务设置</text>
+    <view class="field">
+      <text class="field-label">后端服务地址</text>
+      <input class="field-input" value="{{baseUrl}}" bindinput="onBaseUrl" placeholder="http://IP:8766/api/v1" />
+    </view>
+    <button class="ghost-button save-btn" bindtap="saveBaseUrl">保存地址</button>
+    <text class="muted">真机需后端为 HTTPS 或在开发者工具关闭域名校验</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">作业入口</text>
+    <button class="ghost-button menu-btn" bindtap="goQrcode">二维码标签生成</button>
+    <button class="ghost-button menu-btn" bindtap="goScan">扫码作业</button>
+  </view>
+
+  <button class="danger-button logout-btn" bindtap="handleLogout" wx:if="{{isLogin}}">退出登录</button>
+</view>

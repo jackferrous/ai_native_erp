@@ -1,0 +1,756 @@
+openapi: 3.0.3
+info:
+  title: AI Native ERP · 开放接口
+  version: 1.0.0
+  description: |
+    Java 8 / Spring Boot 2.7 后端对外的 v1 REST API。
+
+    统一约定：
+    - 所有响应使用 envelope：code / message / request_id / data / meta
+    - 分页参数 page 从 1 开始，page_size 默认 20、最大 200
+    - 时间使用 ISO-8601 字符串，金额单位为分（BIGINT）
+    - AI 对话推荐 SSE 流式接口 /agent/chat/stream，同步接口作为兜底
+    - 旧版 /api/** 端点保留兼容，新客户端一律使用 /api/v1/**
+  contact:
+    name: AI Native ERP Team
+servers:
+  - url: http://127.0.0.1:8766/api/v1
+    description: 本地开发（Java 后端）
+  - url: http://localhost:5173/api/v1
+    description: React 开发代理（Vite）
+tags:
+  - name: System
+    description: 系统健康、模块清单与数据快照
+  - name: MasterData
+    description: 客户与产品主数据
+  - name: Sales
+    description: 销售订单、收款与退货
+  - name: Inventory
+    description: 库存查询、预警与出入库流水
+  - name: Production
+    description: 生产工单与产线
+  - name: Procurement
+    description: 采购收货
+  - name: Finance
+    description: 应收应付
+  - name: HR
+    description: 员工与绩效
+  - name: Service
+    description: 客服工单与退货 Saga
+  - name: Hardware
+    description: 扫码机与传感器
+  - name: Pipeline
+    description: 流水线定义与 3D 组件布局
+  - name: Analytics
+    description: 数据飞轮多维统计
+  - name: Events
+    description: 领域事件、死信与 Saga
+  - name: Agent
+    description: AI 助理对话、确认门控与 trace 回放
+  - name: Scenarios
+    description: 端到端联动剧本
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: 健康检查
+      operationId: getHealth
+      responses:
+        '200': { description: 健康, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /modules:
+    get:
+      tags: [System]
+      summary: 前端菜单模块清单
+      operationId: listModules
+      responses:
+        '200': { description: 模块列表, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /state:
+    get:
+      tags: [System]
+      summary: 全量数据快照（22 张逻辑表）
+      operationId: getState
+      responses:
+        '200': { description: 快照, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /system/reset:
+    post:
+      tags: [System]
+      summary: 重置数据并重新注入种子数据
+      operationId: resetSystem
+      responses:
+        '200': { description: 已重置, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /customers:
+    get:
+      tags: [MasterData]
+      summary: 客户列表（分页）
+      operationId: listCustomers
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: keyword, in: query, schema: { type: string }, description: 按公司名称模糊匹配 }
+      responses:
+        '200': { description: 客户分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /customers/{customerId}:
+    get:
+      tags: [MasterData]
+      summary: 客户详情
+      operationId: getCustomer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string }, example: C001 }
+      responses:
+        '200': { description: 客户详情, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /products:
+    get:
+      tags: [MasterData]
+      summary: 产品列表（分页）
+      operationId: listProducts
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 产品分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+
+  /sales/orders:
+    get:
+      tags: [Sales]
+      summary: 销售订单列表（分页/过滤）
+      operationId: listSalesOrders
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: customer_id, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 订单分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+    post:
+      tags: [Sales]
+      summary: 创建销售订单（两段式确认）
+      description: confirmed=false 仅返回预览；confirmed=true 才落库并触发跨模块事件级联。
+      operationId: createSalesOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+      responses:
+        '200': { description: 预览结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '201': { description: 订单已创建, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /sales/orders/{orderId}:
+    get:
+      tags: [Sales]
+      summary: 订单详情
+      operationId: getSalesOrder
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 订单详情, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sales/orders/{orderId}/payment:
+    post:
+      tags: [Sales]
+      summary: 订单收款
+      operationId: receivePayment
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: integer, format: int64, description: 收款金额（分）, example: 7650000 }
+      responses:
+        '200': { description: 收款结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /sales/orders/{orderId}/return:
+    post:
+      tags: [Sales]
+      summary: 退货（Saga：库存回补→退款→订单标记）
+      operationId: returnOrder
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qty]
+              properties:
+                qty: { type: integer, example: 2 }
+      responses:
+        '200': { description: Saga 结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /inventory/stock:
+    get:
+      tags: [Inventory]
+      summary: 库存查询（带 product_id 时返回汇总）
+      operationId: queryStock
+      parameters:
+        - { name: product_id, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 库存, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /inventory/alerts:
+    get:
+      tags: [Inventory]
+      summary: 安全库存预警
+      operationId: inventoryAlerts
+      responses:
+        '200': { description: 预警列表, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /inventory/movements:
+    get:
+      tags: [Inventory]
+      summary: 出入库流水（分页）
+      operationId: listInventoryMovements
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: product_id, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 流水分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+    post:
+      tags: [Inventory]
+      summary: 库存操作（inbound/deduct/reserve/release）
+      operationId: inventoryMovement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InventoryRequest' }
+      responses:
+        '200': { description: 操作结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '422': { description: 可用库存不足, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+
+  /production/work-orders:
+    get:
+      tags: [Production]
+      summary: 工单列表（分页）
+      operationId: listWorkOrders
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 工单分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+    post:
+      tags: [Production]
+      summary: 创建生产工单（触发 BOM 展开）
+      operationId: createWorkOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, qty]
+              properties:
+                order_id: { type: string, description: 来源销售订单，可为空 }
+                product_id: { type: string, example: P001 }
+                qty: { type: integer, example: 300 }
+      responses:
+        '201': { description: 工单已创建, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /production/work-orders/{workorderId}/complete:
+    post:
+      tags: [Production]
+      summary: 工单完工入库
+      operationId: completeWorkOrder
+      parameters:
+        - { name: workorderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 完工结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /production/lines/{pipelineId}:
+    get:
+      tags: [Production]
+      summary: 产线视图（工位 + 工单 + 库存），供 3D 工厂使用
+      operationId: getProductionLine
+      parameters:
+        - { name: pipelineId, in: path, required: true, schema: { type: string }, example: PL001 }
+      responses:
+        '200': { description: 产线视图, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /procurement/purchase-orders:
+    get:
+      tags: [Procurement]
+      summary: 采购订单列表（分页）
+      operationId: listPurchaseOrders
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 采购分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /procurement/purchase-orders/receive:
+    post:
+      tags: [Procurement]
+      summary: 采购收货（入库 + 生成应付）
+      operationId: receivePurchase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purchase_id, product_id, qty]
+              properties:
+                purchase_id: { type: string }
+                product_id: { type: string }
+                qty: { type: integer }
+      responses:
+        '201': { description: 收货完成, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /finance/receivables:
+    get:
+      tags: [Finance]
+      summary: 应收列表（分页）
+      operationId: listReceivables
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 应收分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /finance/payables:
+    get:
+      tags: [Finance]
+      summary: 应付列表（分页）
+      operationId: listPayables
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 应付分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+
+  /hr/employees:
+    get:
+      tags: [HR]
+      summary: 员工列表（分页）
+      operationId: listEmployees
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 员工分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /hr/employees/{employeeId}/performance:
+    patch:
+      tags: [HR]
+      summary: 增减员工绩效积分
+      operationId: updatePerformance
+      parameters:
+        - { name: employeeId, in: path, required: true, schema: { type: string }, example: E001 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delta]
+              properties:
+                delta: { type: integer, example: 1 }
+      responses:
+        '200': { description: 更新结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /service/tickets:
+    get:
+      tags: [Service]
+      summary: 客服工单列表（分页）
+      operationId: listTickets
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 工单分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /service/returns:
+    get:
+      tags: [Service]
+      summary: 退货 Saga 记录（分页）
+      operationId: listReturns
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: Saga 分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+
+  /hardware/devices:
+    get:
+      tags: [Hardware]
+      summary: 设备列表（扫码机 + 传感器）
+      operationId: listDevices
+      responses:
+        '200': { description: 设备列表, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /hardware/events:
+    get:
+      tags: [Hardware]
+      summary: 硬件事件流水（分页）
+      operationId: listDeviceEvents
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: device_id, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 事件分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /hardware/scans:
+    post:
+      tags: [Hardware]
+      summary: 扫码触发出入库（格式 PRODUCT|QTY|in|out）
+      operationId: hardwareScan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, code]
+              properties:
+                device_id: { type: string, example: SCAN-01 }
+                code: { type: string, example: 'RM01|200|in' }
+      responses:
+        '200': { description: 扫码结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /hardware/sensors/sample:
+    post:
+      tags: [Hardware]
+      summary: 单个传感器采样
+      operationId: sampleSensor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id]
+              properties:
+                device_id: { type: string, example: SENS-01 }
+      responses:
+        '200': { description: 采样结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /hardware/sensors/tick:
+    post:
+      tags: [Hardware]
+      summary: 批量采样所有传感器
+      operationId: tickSensors
+      responses:
+        '200': { description: 批量采样结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /pipelines:
+    get:
+      tags: [Pipeline]
+      summary: 流水线列表（分页）
+      operationId: listPipelines
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 流水线分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+    post:
+      tags: [Pipeline]
+      summary: 创建/更新流水线（含 3D 组件布局）
+      operationId: savePipeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PipelineRequest' }
+      responses:
+        '201': { description: 已保存, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /pipelines/components:
+    get:
+      tags: [Pipeline]
+      summary: 3D 组件库（10 种可组装组件）
+      operationId: listPipelineComponents
+      responses:
+        '200': { description: 组件库, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /pipelines/{pipelineId}:
+    get:
+      tags: [Pipeline]
+      summary: 流水线详情
+      operationId: getPipeline
+      parameters:
+        - { name: pipelineId, in: path, required: true, schema: { type: string }, example: PL001 }
+      responses:
+        '200': { description: 流水线详情, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Pipeline]
+      summary: 删除流水线
+      operationId: deletePipeline
+      parameters:
+        - { name: pipelineId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 删除结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /pipelines/{pipelineId}/status:
+    post:
+      tags: [Pipeline]
+      summary: 上线/下线流水线
+      operationId: changePipelineStatus
+      parameters:
+        - { name: pipelineId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [draft, active, stopped] }
+      responses:
+        '200': { description: 状态已更新, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /analytics/overview:
+    get:
+      tags: [Analytics]
+      summary: 飞轮总览（销售/生产/物流多维聚合）
+      operationId: analyticsOverview
+      responses:
+        '200': { description: 总览, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /analytics/trend:
+    get:
+      tags: [Analytics]
+      summary: 按天趋势
+      operationId: analyticsTrend
+      responses:
+        '200': { description: 趋势, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /analytics/records:
+    get:
+      tags: [Analytics]
+      summary: 飞轮明细
+      operationId: analyticsRecords
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [sales, production, logistics] } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, maximum: 500 } }
+      responses:
+        '200': { description: 明细, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /events:
+    get:
+      tags: [Events]
+      summary: 领域事件列表（分页/过滤）
+      operationId: listEvents
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: event_type, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, delivered, failed] } }
+      responses:
+        '200': { description: 事件分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /events/dead-letters:
+    get:
+      tags: [Events]
+      summary: 死信队列（分页）
+      operationId: listDeadLetters
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: 死信分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+  /events/dispatch:
+    post:
+      tags: [Events]
+      summary: 手动投递所有 pending 事件
+      operationId: dispatchEvents
+      responses:
+        '200': { description: 投递统计, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /sagas:
+    get:
+      tags: [Events]
+      summary: Saga 事务记录（分页）
+      operationId: listSagas
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: Saga 分页, content: { application/json: { schema: { $ref: '#/components/schemas/PagedEnvelope' } } } }
+
+  /agent/chat:
+    post:
+      tags: [Agent]
+      summary: AI 对话（同步兜底）
+      description: 返回完整 plan / trace / results。高风险意图返回 confirmation_required=true。
+      operationId: agentChatSync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentChatRequest' }
+      responses:
+        '200': { description: 对话结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /agent/chat/stream:
+    post:
+      tags: [Agent]
+      summary: AI 对话（SSE 流式，推荐）
+      description: |
+        Content-Type: application/json，响应 Content-Type: text/event-stream。
+        事件名：run_start / intent_parsed / plan / gate / tool_start / tool_end / done / error。
+        每条 event 的 data 为 {event, at, data}。
+      operationId: agentChatStream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentChatRequest' }
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  event: plan
+                  data: {"event":"plan","at":"2026-11-26T22:30:00","data":{"plan_id":"PLAN..."}}
+  /agent/confirm:
+    post:
+      tags: [Agent]
+      summary: 确认并执行待确认计划（人在回路门控）
+      operationId: agentConfirm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                session_id: { type: string, default: default }
+      responses:
+        '200': { description: 执行结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /agent/traces:
+    get:
+      tags: [Agent]
+      summary: trace 列表或按 request_id 查询
+      operationId: listAgentTraces
+      parameters:
+        - { name: request_id, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { description: trace, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+  /agent/traces/{requestId}:
+    get:
+      tags: [Agent]
+      summary: 按 request_id 回放完整决策链
+      operationId: getAgentTrace
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: trace 详情, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+  /scenarios/run:
+    post:
+      tags: [Scenarios]
+      summary: 一键运行端到端联动剧本（9 项验收）
+      operationId: runScenario
+      responses:
+        '200': { description: 剧本结果, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+
+components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+      description: 页码，从 1 开始
+    PageSize:
+      name: page_size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 20 }
+      description: 每页条数
+
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example: { code: '40001', message: '缺少必填参数：customer_id', request_id: 'REQ202611262230000001', data: null }
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example: { code: '40002', message: '客户不存在：C999', request_id: 'REQ202611262230000002', data: null }
+
+  schemas:
+    Envelope:
+      type: object
+      required: [code, message, request_id, data]
+      properties:
+        code: { type: string, description: '业务码，0 表示成功', example: '0' }
+        message: { type: string, example: ok }
+        request_id: { type: string, description: 链路追踪 ID，同时写入 X-Request-Id 响应头 }
+        data: { description: 业务数据，类型随端点而定 }
+        meta: { $ref: '#/components/schemas/Meta' }
+    PagedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                items: { type: array, items: { type: object } }
+            meta: { $ref: '#/components/schemas/Meta' }
+    Meta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        page_size: { type: integer, example: 20 }
+        total: { type: integer, example: 100 }
+        total_pages: { type: integer, example: 5 }
+    ErrorEnvelope:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code: { type: string, example: '40001' }
+        message: { type: string }
+        request_id: { type: string }
+        data: { nullable: true, example: null }
+    CreateOrderRequest:
+      type: object
+      required: [customer_id, items]
+      properties:
+        customer_id: { type: string, example: C001 }
+        delivery_date: { type: string, example: '2026-12-15' }
+        confirmed: { type: boolean, default: false, description: 是否真正落库 }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [product_id, qty]
+            properties:
+              product_id: { type: string, example: P001 }
+              qty: { type: integer, example: 300 }
+              price: { type: integer, description: 单价（分），缺省取目录价 }
+    InventoryRequest:
+      type: object
+      required: [action, product_id, qty]
+      properties:
+        action: { type: string, enum: [inbound, deduct, reserve, release] }
+        product_id: { type: string, example: P001 }
+        warehouse: { type: string }
+        qty: { type: integer, example: 50 }
+        order_id: { type: string }
+    PipelineRequest:
+      type: object
+      properties:
+        pipeline_id: { type: string, description: 为空则新建 }
+        name: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [draft, active, stopped] }
+        stations: { type: array, items: { type: object } }
+        components: { type: array, items: { type: object }, description: 3D 组件组装布局 }
+        layout: { type: object, description: 网格/尺寸参数 }
+    AgentChatRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, description: 用户输入文本（必填），字段名统一为 text, example: '给 C001 下单 300 套 L5' }
+        session_id: { type: string, default: default, description: 会话 ID，确认门控按 session 关联 }
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 预留；当前版本未启用鉴权
+security: []

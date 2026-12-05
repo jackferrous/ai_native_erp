@@ -1,0 +1,10 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#0B1521', padding: '60px', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: -100, right: -100, width: 560, height: 560, borderRadius: 280, background: 'radial-gradient(circle, rgba(77,163,255,0.12) 0%, rgba(11,21,33,0) 70%)' }} />
+
+  <Box style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 200, fontWeight: 'bold', color: '#16283C', lineHeight: 1 }}>03</Text>
+    <Box style={{ height: 2, width: 120, background: '#4DA3FF', marginTop: 8, marginBottom: 24 }} />
+    <Text style={{ fontSize: 68, fontWeight: 'bold', color: '#FFFFFF' }}>落地成果与全流程</Text>
+    <Text style={{ fontSize: 20, color: '#A9CFE7', marginTop: 18 }}>从排产到孪生到造价分析的可验证成果</Text>
+  </Box>
+</Slide>

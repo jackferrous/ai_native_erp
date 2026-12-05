@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工厂常用物料 3D 库 · Factory Asset Library</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23159c96'/><path d='M7 21V11l9-5 9 5v10l-9 5z' fill='white'/></svg>">
+<style>
+  :root{
+    --ink:#1e2a33; --soft:#66747e; --line:rgba(32,60,75,.12);
+    --teal:#159c96; --orange:#e58b2b; --panel:rgba(255,255,255,.86);
+    --shadow:0 8px 28px rgba(24,52,68,.1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);background:#e9eff3;-webkit-font-smoothing:antialiased;
+  }
+  #app{height:100%;display:grid;grid-template-columns:288px 1fr 300px;grid-template-rows:64px 1fr;gap:0}
+
+  /* 顶栏 */
+  header{
+    grid-column:1/-1;display:flex;align-items:center;gap:16px;
+    padding:0 22px;background:rgba(255,255,255,.9);
+    border-bottom:1px solid var(--line);z-index:10;
+  }
+  .logo{
+    width:34px;height:34px;border-radius:9px;background:var(--teal);
+    display:grid;place-items:center;flex:none;
+  }
+  .logo svg{width:20px;height:20px;fill:#fff}
+  .titles h1{font-size:16px;margin:0;letter-spacing:.01em}
+  .titles p{font-size:9px;letter-spacing:.14em;color:#93a0a9;margin:3px 0 0;font-weight:700}
+  .ver{
+    font-size:10px;font-weight:800;color:var(--teal);background:rgba(21,156,150,.1);
+    padding:4px 8px;border-radius:6px;letter-spacing:.06em;
+  }
+  .header-spacer{flex:1}
+  .count{font-size:11px;color:var(--soft)}
+  .link-btn{
+    border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:8px 13px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);
+    cursor:pointer;text-decoration:none;transition:.16s;
+  }
+  .link-btn:hover{border-color:var(--teal);color:var(--teal)}
+
+  /* 左侧列表 */
+  aside{
+    background:rgba(255,255,255,.78);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .search-wrap{padding:14px 14px 8px}
+  .search{
+    width:100%;border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px 9px 32px;font:inherit;font-size:12px;background:#fff;outline:none;
+  }
+  .search:focus{border-color:rgba(21,156,150,.55)}
+  .search-wrap{position:relative}
+  .search-wrap::before{
+    content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:11px;height:11px;border:1.6px solid #9aa7af;border-radius:50%;
+  }
+  .search-wrap::after{
+    content:"";position:absolute;left:21px;top:calc(50% + 3px);
+    width:6px;height:1.6px;background:#9aa7af;transform:rotate(45deg);
+  }
+  .cats{display:flex;flex-wrap:wrap;gap:5px;padding:4px 14px 12px}
+  .cat{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:5px 10px;font:inherit;font-size:11px;color:var(--soft);cursor:pointer;transition:.16s;
+  }
+  .cat:hover{border-color:rgba(21,156,150,.5)}
+  .cat.active{background:#154f4c;border-color:#154f4c;color:#fff}
+  .list{flex:1;overflow:auto;padding:0 10px 14px}
+  .asset-card{
+    display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+    border:1px solid transparent;background:transparent;border-radius:10px;
+    padding:9px;margin-bottom:2px;cursor:pointer;font-family:inherit;color:inherit;
+    transition:background .15s,border-color .15s;
+  }
+  .asset-card:hover{background:rgba(21,156,150,.06)}
+  .asset-card.active{background:#fff;border-color:rgba(21,156,150,.35);box-shadow:0 3px 12px rgba(21,156,150,.1)}
+  .swatch{width:8px;height:8px;border-radius:3px;flex:none}
+  .asset-card .meta{min-width:0;flex:1}
+  .asset-card .nm{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .asset-card .sub{font-size:9px;color:#9aa7af;letter-spacing:.06em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty{font-size:12px;color:#9aa7af;text-align:center;padding:30px 0}
+
+  /* 中间视图 */
+  main{position:relative;min-width:0;background:#e4edf2}
+  #viewport{position:absolute;inset:0}
+  #viewport canvas{display:block}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .asset-label{
+    background:rgba(255,255,255,.92);border:1px solid rgba(30,80,90,.14);
+    border-radius:7px;padding:4px 8px;font-size:11px;font-weight:650;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(23,58,70,.12);
+  }
+  .view-tools{
+    position:absolute;left:18px;top:18px;display:flex;gap:7px;z-index:4;
+  }
+  .tool{
+    border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);
+    border-radius:9px;padding:8px 11px;font:inherit;font-size:11px;font-weight:600;
+    color:var(--ink);cursor:pointer;box-shadow:var(--shadow);transition:.16s;
+  }
+  .tool:hover{color:var(--teal);border-color:rgba(21,156,150,.5)}
+  .tool.on{background:#154f4c;border-color:#154f4c;color:#fff}
+  .view-hint{
+    position:absolute;left:18px;bottom:16px;z-index:4;
+    font-size:11px;color:#8b9aa4;background:rgba(255,255,255,.65);
+    padding:6px 10px;border-radius:8px;
+  }
+
+  /* 右侧信息 */
+  aside.right{
+    border-right:0;border-left:1px solid var(--line);overflow:auto;padding:18px 18px 24px;
+  }
+  .kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--teal)}
+  .right h2{font-size:19px;margin:8px 0 3px;line-height:1.25}
+  .en{font-size:9px;letter-spacing:.12em;color:#9aa7af;font-weight:700}
+  .chip{
+    display:inline-block;font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;
+    margin-top:12px;background:rgba(21,156,150,.1);color:var(--teal);
+  }
+  .block{margin-top:18px}
+  .block h3{font-size:10px;letter-spacing:.12em;color:#9aa7af;margin:0 0 8px;font-weight:800}
+  .block p{font-size:12px;line-height:1.8;color:#5d6b76;margin:0}
+  .sizebox{background:rgba(21,156,150,.06);border-radius:9px;padding:10px 12px}
+  .sizebox span{font-size:10px;color:#8b98a1;display:block}
+  .sizebox b{font-size:13px;display:block;margin-top:3px;color:#124f4c}
+  .code{
+    position:relative;background:#18343a;color:#c9eae3;border-radius:10px;
+    padding:12px 12px 11px;font:11px/1.7 ui-monospace,Consolas,monospace;
+    white-space:pre-wrap;word-break:break-all;
+  }
+  .code .k{color:#7ee2d5}
+  .copy{
+    position:absolute;right:8px;top:8px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.08);color:#dff5ef;border-radius:6px;
+    font:inherit;font-size:10px;padding:3px 7px;cursor:pointer;
+  }
+  .copy:hover{background:rgba(255,255,255,.18)}
+  .hintbox{
+    margin-top:16px;border-left:2px solid var(--orange);
+    background:rgba(229,139,43,.06);padding:9px 11px;border-radius:0 8px 8px 0;
+    font-size:11px;line-height:1.7;color:#7a6a55;
+  }
+  .placeholder{color:#9aa7af;font-size:12px;line-height:1.8;padding-top:40px;text-align:center}
+
+  @media(max-width:1200px){
+    #app{grid-template-columns:250px 1fr 260px}
+  }
+  @media(max-width:920px){
+    #app{grid-template-columns:220px 1fr;grid-template-rows:60px 1fr}
+    aside.right{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2 2 7.5v9L12 22l10-5.5v-9L12 2Zm0 2.3 7 3.85v7.7L12 19.7 5 15.85v-7.7L12 4.3Z"/><path d="M5.6 8.2 12 11.8l6.4-3.6v1.9L12 13.7l-6.4-3.6V8.2Z"/></svg>
+    </div>
+    <div class="titles">
+      <h1>工厂常用物料 3D 库</h1>
+      <p>FACTORY ASSET LIBRARY · REUSABLE 3D MODELS</p>
+    </div>
+    <span class="ver">v1.0 / 23 ITEMS</span>
+    <div class="header-spacer"></div>
+    <span class="count" id="countText">共 23 项物料</span>
+    <a class="link-btn" href="./factory.html">查看产线 Demo</a>
+  </header>
+
+  <aside>
+    <div class="search-wrap"><input class="search" id="search" placeholder="搜索物料名称 / 英文名…"></div>
+    <div class="cats" id="cats"></div>
+    <div class="list" id="list"></div>
+  </aside>
+
+  <main>
+    <div id="viewport"></div>
+    <div id="labels"></div>
+    <div class="view-tools">
+      <button class="tool on" id="rotateBtn">自动旋转</button>
+      <button class="tool on" id="gridBtn">网格</button>
+      <button class="tool" id="showcaseBtn">展厅模式</button>
+      <button class="tool" id="resetBtn">复位视角</button>
+    </div>
+    <div class="view-hint">拖拽旋转 · 滚轮缩放 · 点击左侧物料查看</div>
+  </main>
+
+  <aside class="right" id="rightPanel">
+    <div id="detail">
+      <div class="kicker">SELECT AN ASSET</div>
+      <h2>尚未选择物料</h2>
+      <div class="en">NO SELECTION</div>
+      <div class="placeholder">从左侧列表选择一项物料<br>查看 3D 模型、规格与调用方式</div>
+    </div>
+  </aside>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/OrbitControls.js"></script>
+<script src="./vendor/CSS2DRenderer.js"></script>
+<script src="./factory-assets.js"></script>
+<script>
+(function(){
+'use strict';
+
+var T = THREE;
+var viewport = document.getElementById('viewport');
+var W = viewport.clientWidth, H = viewport.clientHeight;
+
+var scene = new T.Scene();
+scene.background = new T.Color(0xe4edf2);
+scene.fog = new T.Fog(0xe4edf2, 40, 95);
+
+var camera = new T.PerspectiveCamera(38, W/H, 0.1, 300);
+camera.position.set(5.0, 4.0, 5.8);
+
+var renderer = new T.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(W,H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+viewport.appendChild(renderer.domElement);
+
+var labelRenderer = new T.CSS2DRenderer();
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+labelRenderer.domElement.style.left = '0';
+labelRenderer.domElement.style.pointerEvents = 'none';
+document.getElementById('labels').appendChild(labelRenderer.domElement);
+labelRenderer.setSize(W,H);
+
+var controls = new T.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 2.2;
+controls.maxDistance = 45;
+controls.maxPolarAngle = Math.PI*0.49;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.4;
+controls.update();
+
+scene.add(new T.HemisphereLight(0xffffff, 0xbccad4, 0.72));
+var sun = new T.DirectionalLight(0xfff3e0, 1.1);
+sun.position.set(8,14,10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-14; sun.shadow.camera.right=14;
+sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
+sun.shadow.camera.near=1; sun.shadow.camera.far=45;
+sun.shadow.bias=-0.0007;
+scene.add(sun);
+var fill = new T.DirectionalLight(0xc9e6ff, 0.25);
+fill.position.set(-10,8,-8); scene.add(fill);
+
+// 展台
+var ground = new T.Mesh(new T.CircleGeometry(3.6, 64),
+  new T.MeshStandardMaterial({color:0xf3f0e7, roughness:0.95}));
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+var rim = new T.Mesh(new T.TorusGeometry(3.6, 0.035, 8, 80),
+  new T.MeshStandardMaterial({color:0x159c96}));
+rim.rotation.x = Math.PI/2; rim.position.y = 0.02;
+scene.add(rim);
+
+var grid = new T.GridHelper(7.2, 24, 0xc9d3d8, 0xd9e1e5);
+grid.position.y = 0.012;
+grid.material.transparent = true; grid.material.opacity = 0.65;
+scene.add(grid);
+
+var modelGroup = new T.Group(); scene.add(modelGroup);
+var labelObjects = [];
+
+function clearGroup(g){
+  while(g.children.length){
+    var c = g.children[0];
+    g.remove(c);
+    if(c.traverse) c.traverse(function(o){
+      if(o.geometry) o.geometry.dispose();
+      if(o.material){ if(Array.isArray(o.material)) o.material.forEach(function(m){m.dispose();}); else o.material.dispose(); }
+    });
+  }
+}
+function clearLabels(){
+  labelObjects.forEach(function(o){ scene.remove(o); });
+  labelObjects.length = 0;
+}
+function placeModel(model, maxSize, px, pz){
+  var box = new T.Box3().setFromObject(model);
+  var size = box.getSize(new T.Vector3());
+  var s = maxSize / Math.max(size.x, size.y, size.z, 0.001);
+  model.scale.setScalar(s);
+  box = new T.Box3().setFromObject(model);
+  var center = box.getCenter(new T.Vector3());
+  model.position.set(px - center.x, -box.min.y, pz - center.z);
+}
+
+var selectedId = null;
+var currentCat = 'all';
+var showcase = false;
+
+function renderDetail(item){
+  var cat = FactoryAssets.categories.filter(function(c){return c.id===item.cat;})[0];
+  var html = '';
+  html += '<div class="kicker">ASSET / '+item.id.toUpperCase()+'</div>';
+  html += '<h2>'+item.name+'</h2>';
+  html += '<div class="en">'+item.en+'</div>';
+  html += '<span class="chip" style="background:'+cat.color+'18;color:'+cat.color+'">'+cat.name+' · '+cat.en+'</span>';
+  html += '<div class="block"><h3>规格尺寸 / SPEC</h3><div class="sizebox"><span>参考尺寸</span><b>'+item.size+'</b></div></div>';
+  html += '<div class="block"><h3>用途说明 / DESCRIPTION</h3><p>'+item.desc+'</p></div>';
+  html += '<div class="block"><h3>调用方式 / USAGE</h3><div class="code"><button class="copy" id="copyBtn">复制</button><span class="k">var</span> model = FactoryAssets.create(\n  <span class="k">\''+item.id+'\'</span>, THREE\n);\nscene.add(model);</div></div>';
+  html += '<div class="hintbox">模型原点位于底部中心，y=0 为落地基准，可直接摆入场景，无需二次定位。</div>';
+  document.getElementById('detail').innerHTML = html;
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var code = "var model = FactoryAssets.create('"+item.id+"', THREE);\nscene.add(model);";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(function(){setTimeout(function(){document.getElementById('copyBtn').textContent='已复制';},10);});
+    } else {
+      var ta=document.createElement('textarea'); ta.value=code; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      document.getElementById('copyBtn').textContent='已复制';
+    }
+  });
+}
+
+function showSingle(id){
+  clearGroup(modelGroup); clearLabels();
+  var item = FactoryAssets.get(id);
+  if(!item) return;
+  var model = FactoryAssets.create(id, T);
+  placeModel(model, 2.35, 0, 0);
+  modelGroup.add(model);
+  renderDetail(item);
+  ground.visible = true; rim.visible = true;
+}
+
+function selectAsset(id){
+  if(showcase){
+    showcase = false;
+    updateShowcaseBtn();
+  }
+  selectedId = id;
+  showSingle(id);
+  document.querySelectorAll('.asset-card').forEach(function(b){
+    b.classList.toggle('active', b.dataset.id===id);
+  });
+}
+
+function updateShowcaseBtn(){
+  var btn = document.getElementById('showcaseBtn');
+  btn.classList.toggle('on', showcase);
+  btn.textContent = showcase ? '退出展厅' : '展厅模式';
+}
+
+function toggleShowcase(){
+  showcase = !showcase;
+  updateShowcaseBtn();
+  clearGroup(modelGroup); clearLabels();
+  if(showcase){
+    ground.visible = false; rim.visible = false;
+    var items = filteredItems();
+    var cols = Math.ceil(Math.sqrt(items.length));
+    var spacing = 2.7;
+    items.forEach(function(item, i){
+      var model = FactoryAssets.create(item.id, T);
+      var px = (i%cols - (cols-1)/2)*spacing;
+      var pz = (Math.floor(i/cols) - (Math.ceil(items.length/cols)-1)/2)*spacing;
+      placeModel(model, 1.9, px, pz);
+      modelGroup.add(model);
+      var el = document.createElement('div');
+      el.className = 'asset-label'; el.textContent = item.name;
+      var obj = new T.CSS2DObject(el);
+      obj.position.set(px, 2.15, pz);
+      scene.add(obj); labelObjects.push(obj);
+    });
+    camera.position.set(0, Math.max(17, cols*3.9), Math.max(15, cols*3.2));
+    controls.target.set(0,0.7,0);
+    controls.autoRotate = false;
+    document.getElementById('rotateBtn').classList.remove('on');
+    document.getElementById('detail').innerHTML =
+      '<div class="kicker">SHOWROOM MODE</div><h2>全物料展厅</h2><div class="en">ALL ASSETS OVERVIEW</div>'+
+      '<div class="block"><p>共陈列 '+items.length+' 项物料，按当前筛选条件排列。点击左侧任一物料可返回单件查看。</p></div>';
+  } else {
+    ground.visible = true; rim.visible = true;
+    camera.position.set(5.0,4.0,5.8);
+    controls.target.set(0,0.95,0);
+    controls.autoRotate = document.getElementById('rotateBtn').classList.contains('on');
+    if(selectedId) showSingle(selectedId);
+  }
+}
+
+function filteredItems(){
+  var q = document.getElementById('search').value.trim().toLowerCase();
+  var cat = currentCat;
+  return FactoryAssets.catalog.filter(function(it){
+    if(cat!=='all' && it.cat!==cat) return false;
+    if(!q) return true;
+    return (it.name+it.en+it.id+it.desc).toLowerCase().indexOf(q)>=0;
+  });
+}
+
+function renderLists(){
+  var cats = [{id:'all', name:'全部', color:'#159c96'}].concat(FactoryAssets.categories);
+  document.getElementById('cats').innerHTML = cats.map(function(c){
+    return '<button class="cat'+(currentCat===c.id?' active':'')+'" data-cat="'+c.id+'">'+c.name+'</button>';
+  }).join('');
+  document.querySelectorAll('.cat').forEach(function(b){
+    b.addEventListener('click', function(){
+      currentCat = b.dataset.cat;
+      document.querySelectorAll('.cat').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active'); renderCatalog();
+    });
+  });
+  renderCatalog();
+}
+function renderCatalog(){
+  var items = filteredItems();
+  var list = document.getElementById('list');
+  if(!items.length){ list.innerHTML='<div class="empty">没有匹配的物料</div>'; }
+  else {
+    list.innerHTML = items.map(function(it){
+      var cat = FactoryAssets.categories.filter(function(c){return c.id===it.cat;})[0];
+      return '<button class="asset-card'+(it.id===selectedId?' active':'')+'" data-id="'+it.id+'">'+
+        '<span class="swatch" style="background:'+cat.color+'"></span>'+
+        '<span class="meta"><span class="nm">'+it.name+'</span><span class="sub">'+it.en+'</span></span>'+
+        '</button>';
+    }).join('');
+    document.querySelectorAll('.asset-card').forEach(function(b){
+      b.addEventListener('click', function(){ selectAsset(b.dataset.id); });
+    });
+  }
+  document.getElementById('countText').textContent = '共 '+items.length+' 项物料';
+}
+
+document.getElementById('search').addEventListener('input', renderCatalog);
+document.getElementById('rotateBtn').addEventListener('click', function(){
+  var b=this; controls.autoRotate=!controls.autoRotate;
+  b.classList.toggle('on', controls.autoRotate);
+});
+document.getElementById('gridBtn').addEventListener('click', function(){
+  var b=this; grid.visible=!grid.visible;
+  b.classList.toggle('on', grid.visible);
+});
+document.getElementById('showcaseBtn').addEventListener('click', toggleShowcase);
+document.getElementById('resetBtn').addEventListener('click', function(){
+  if(showcase) toggleShowcase();
+  camera.position.set(5.0,4.0,5.8); controls.target.set(0,0.95,0);
+  controls.update();
+});
+
+function onResize(){
+  W = viewport.clientWidth; H = viewport.clientHeight;
+  camera.aspect = W/H; camera.updateProjectionMatrix();
+  renderer.setSize(W,H); labelRenderer.setSize(W,H);
+}
+window.addEventListener('resize', onResize);
+
+renderLists();
+selectAsset('plastic-crate');
+
+var clock = new T.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  clock.getDelta();
+  controls.update();
+  renderer.render(scene,camera);
+  labelRenderer.render(scene,camera);
+}
+animate();
+})();
+</script>
+</body>
+</html>

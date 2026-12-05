@@ -1,0 +1,38 @@
+<view class="page trace-page">
+  <view class="card search-card">
+    <text class="card-title">输入业务单号追溯</text>
+    <text class="muted">如采购单号 PO…、工单号 WO…、检验批号 ILT…</text>
+    <input class="field-input trace-input" value="{{bizId}}" bindinput="onBizId" placeholder="请输入业务ID" />
+    <button class="primary-button trace-btn" loading="{{loading}}" bindtap="doTrace">追溯</button>
+  </view>
+
+  <view class="card" wx:if="{{result}}">
+    <view class="row">
+      <text class="card-title">追溯结果</text>
+      <text class="tag">{{eventCount}} 个节点</text>
+    </view>
+    <view class="status-row">
+      <text class="muted">采购状态：{{purchaseStatus}}</text>
+      <text class="muted">工单状态：{{woStatus}}</text>
+    </view>
+  </view>
+
+  <view class="timeline" wx:if="{{events.length > 0}}">
+    <view class="timeline-item" wx:for="{{events}}" wx:key="idx">
+      <view class="timeline-dot"></view>
+      <view class="timeline-body">
+        <view class="row">
+          <text class="event-action">{{item.action}}</text>
+          <text class="muted">{{item.at}}</text>
+        </view>
+        <text class="muted">操作人：{{item.operator}}</text>
+        <text class="muted">码：{{item.code}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card state-card" wx:if="{{searched && events.length === 0}}">
+    <text class="state-title">暂无扫码节点</text>
+    <text class="muted">该业务单还没有扫码作业记录</text>
+  </view>
+</view>

@@ -1,0 +1,23 @@
+{
+  "description": "ERP 扫码作业小程序：二维码驱动的采购/质量/生产全流程管理",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": ".workbuddy"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "bundle": false,
+    "es6": true,
+    "minified": true,
+    "postcss": true,
+    "urlCheck": true
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "ai-native-erp-scan",
+  "miniprogramRoot": "./"
+}
